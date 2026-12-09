@@ -65,7 +65,6 @@ node scripts/build-slots.mjs --only 4
 - 1枠で表示できたら、天気、タスク、画像付きニュースなど必要な用途にだけ追加の枠を使います。顔の有無、文章量、使う言語は用途に合わせて指定します。
 - 文字や画像の配置を考えるときは、同梱の[レイアウトスタジオ](tools/layout-studio/index.html)をブラウザで開きます。白紙から作成して、カードと拡張表示を並べて確認できます。実機への適用を依頼する際は、書き出した配置案か指示文を渡します。
 - Codexに編集を任せる場合は、[`openwidgets`スキルのフォルダー](skills/openwidgets/SKILL.md)をリポジトリの `.agents/skills/` か `~/.agents/skills/` に置きます。更新APIと同じ接続先、資格情報、使ってよい枠を知らせます。たとえば「4番を買い物メモに使う。カードは短く、顔は表示しない」と指定できます。[Codexのスキル導入手順](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
-- Even AIから話しかけて更新する場合は、音声連携の準備後にEvenアプリの **Add Agent** を設定します。管理者から受け取った音声用のURL、モデル名、トークンを使います。ダッシュボードの接続確認は、ウィジェットの設定画面で行います。
 
 ### スタジオにEven Realitiesのアイコンを追加する
 
@@ -87,3 +86,14 @@ python3 orca-canvas-widget/distribution/skills/openwidgets/scripts/setup_studio_
 | 接続がタイムアウトする | iPhoneからのHTTPS到達性と、パッケージの接続先・ネットワーク許可 |
 | 保存成功後も同じ内容が出る | 書き込んだ枠の番号、ダッシュボードへの追加、Evenアプリの次の取得 |
 | 本文だけ出る | 同じ更新に `expanded_image` が入っているか、拡張表示を開いているか |
+
+## Even AIのCustom Agentを接続する
+
+対応するエージェントは、そのサービスをEvenアプリに直接登録できます。アダプターが必要な場合は、以下の仕様を使いたいエージェントに渡して実装を任せられます。ウィジェットの更新は音声接続から独立しています。編集も任せる場合は、エージェントにウィジェット用ブリッジのURLとAPIトークン、編集してよい枠を渡します。[OpenWidgetsの更新API](skills/openwidgets/references/update-api.md)
+
+1. Evenアプリの **Even AI → Settings → Agent configuration → Custom agent** に、名前、末尾が `/v1/chat/completions` の完全なURL、サービスの接続トークンを入力します。スマートフォンから届くLANまたはプライベートネットワーク上のURLを使い、リダイレクト先を直接指定します。
+2. **Save** を押すと `GET /v1/models` が呼ばれます。HTTP 200で、たとえば `{"object":"list","data":[{"id":"my-agent"}]}` を返します。質問は同じサービスの `POST /v1/chat/completions` に届きます。両方の経路で同じBearerトークンを検証します。
+3. `messages` から質問を読み取り、HTTP 200、`Content-Type: application/json` で、回答のテキストを `choices[0].message.content` に入れて返します。Evenは `model: openclaw` と `x-openclaw-agent-id: main` を送ります。接続先のエージェントに合わせて読み替えられます。
+4. Evenから届くのは毎回の質問だけなので、保存した接続ごとに同じ会話を再開します。OpenClawなら `user`、Hermesなら `X-Hermes-Session-Id` を固定します。Claude CodeやCodexのアダプターなら、CLIのセッションIDやスレッドIDを保存して再開します。登録したエージェントに短い言葉を覚えてもらい、次の質問でその言葉を聞けば確認できます。
+
+[Even公式のCustom Agent設定ガイド](https://support.evenrealities.com/hc/en-us/articles/18505639031055-Custom-Agent-Setup-Guide)

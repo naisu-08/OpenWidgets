@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OpenAI Chat Completions compatible HTTP bridge to Orca bot for Even Realities G2."""
+"""Widget and notification bridge for Even G2, with an optional Orca voice connection."""
 
 from __future__ import annotations
 
@@ -166,6 +166,9 @@ class Config:
             os.environ.get("ORCA_FROM_HANDLE", "even_g2_bridge").strip() or "even_g2_bridge"
         )
         self.orca_chat_id_override: str = os.environ.get("ORCA_CHAT_ID", "").strip()
+        self.orca_enabled = env_flag("BRIDGE_ORCA_ENABLED", bool(
+            os.environ.get("ORCA_BOT", "").strip() or self.orca_chat_id_override
+        ))
         self.orca_timeout_seconds: float = float(
             os.environ.get("ORCA_TIMEOUT_SECONDS", "110")
         )
@@ -1204,7 +1207,7 @@ class BridgeHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
 
-    def __init__(self, server_address: Tuple[str, int], config: Config, orca: OrcaClient) -> None:
+    def __init__(self, server_address: Tuple[str, int], config: Config, orca: Optional[OrcaClient]) -> None:
         self.config = config
         self.orca = orca
         super().__init__(server_address, BridgeRequestHandler)
@@ -1378,11 +1381,19 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
         self._send_openai_error(status, message,
                                 "invalid_request_error" if status < 500 else "server_error", code)
 
+    def _require_orca(self) -> bool:
+        if self.server.orca is not None:
+            return True
+        self._assistant_error(503, "The optional Orca integration is disabled", "agent_not_configured")
+        return False
+
     def _assistant_get(self, path: str) -> None:
         if not self._assistant_auth():
             return
         feed = self.server.assistant
         if path == "/api/assistant/status":
+            if not self._require_orca():
+                return
             try:
                 status = feed.status()
             except Exception:
@@ -1424,6 +1435,8 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
 
     def _assistant_post(self, path: str, started: float, req_id: str) -> None:
         if not self._assistant_auth():
+            return
+        if path == "/api/assistant/ask" and not self._require_orca():
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -1655,6 +1668,8 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
                     "invalid_api_key",
                 )
                 return
+            if not self._require_orca():
+                return
             model_id = self.server.config.default_model
             self._send_json(
                 HTTPStatus.OK,
@@ -1725,6 +1740,8 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
                 "authentication_error",
                 "invalid_api_key",
             )
+            return
+        if not self._require_orca():
             return
 
         try:
@@ -2051,7 +2068,7 @@ def main() -> int:
         if formatter:
             handler.setFormatter(RedactingFormatter(formatter._fmt, formatter.datefmt))
 
-    orca_client = OrcaClient(config, STATE_FILE)
+    orca_client = OrcaClient(config, STATE_FILE) if config.orca_enabled else None
     server = BridgeHTTPServer((config.host, config.port), config, orca_client)
 
     def handle_signal(signum: int, _frame: Any) -> None:
@@ -2061,30 +2078,15 @@ def main() -> int:
     signal.signal(signal.SIGTERM, handle_signal)
     signal.signal(signal.SIGINT, handle_signal)
 
-    LOG.info(
-        "Starting openwidgets-bridge on http://%s:%d (bot=%s, timeout=%ds, async_voice_ack=%s, "
-        "async_timeout=%ds, voice_queue_max=%d, orca_bin=%s)",
-        config.host,
-        config.port,
-        config.orca_bot,
-        int(config.orca_timeout_seconds),
-        config.async_voice_ack,
-        int(config.async_timeout_seconds),
-        config.voice_queue_max,
-        config.orca_bin,
-    )
-    fallback = orca_client.fallback_chat_id()
-    LOG.info(
-        "Orca routing: primary chat=%s subject=%s; fallback chat=%s (bot=%s, timeout=%ds, %s)",
-        orca_client.chat_id or "new",
-        config.orca_chat_subject,
-        fallback or config.orca_fallback_chat_id or "-",
-        config.orca_fallback_bot,
-        int(config.orca_fallback_timeout_seconds),
-        "enabled" if fallback else "disabled",
-    )
+    LOG.info("Starting OpenWidgets bridge on http://%s:%d (Orca integration %s)",
+             config.host, config.port, "enabled" if orca_client else "disabled")
+    if orca_client is not None:
+        LOG.info("Orca routing: bot=%s primary chat=%s subject=%s fallback chat=%s async=%s",
+                 config.orca_bot, orca_client.chat_id or "new", config.orca_chat_subject,
+                 orca_client.fallback_chat_id() or "-", config.async_voice_ack)
     try:
-        server.assistant.start()
+        if orca_client is not None:
+            server.assistant.start()
         server.serve_forever(poll_interval=0.5)
     finally:
         server.voice_jobs.stop()

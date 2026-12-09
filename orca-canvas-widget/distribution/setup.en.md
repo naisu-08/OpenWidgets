@@ -65,3 +65,14 @@ python3 orca-canvas-widget/distribution/skills/openwidgets/scripts/setup_studio_
 Open `orca-canvas-widget/distribution/tools/layout-studio/index-with-icons.html`, select an image area and open the icon picker. This copy works offline after setup. The icons belong to Even Realities. [Even Hub design guidelines](https://hub.evenrealities.com/docs/build/design-guidelines) · [Icon collection and license](https://github.com/JustinasLa/evenhub-app-ui#license)
 
 To use Codex for setup and updates, copy the entire [openwidgets skill folder](skills/openwidgets/) into your project's `.agents/skills/` or your personal `~/.agents/skills/`. Ask Codex to set up OpenWidgets Layout Studio. For widget updates, configure the same bridge and credentials and tell Codex which slots it may edit.
+
+## Connect an Even AI Custom Agent
+
+Register your agent’s compatible service directly in Even App. If it needs an adapter, your agent can implement one using the contract below. Widget editing works independently. Give the agent the widget bridge address, API token and slots it may edit. [OpenWidgets update API](skills/openwidgets/references/update-api.md)
+
+1. In **Even AI → Settings → Agent configuration → Custom agent**, enter a name, the full private URL ending in `/v1/chat/completions` and the service’s connection token. Use a URL the phone can reach directly on your LAN or private network.
+2. **Save** checks `GET /v1/models`. Return HTTP 200 and JSON such as `{"object":"list","data":[{"id":"my-agent"}]}`. Chat uses `POST /v1/chat/completions` on the same service. Require the same bearer token on both routes.
+3. Read the question from `messages` and return HTTP 200 with `Content-Type: application/json` and text in `choices[0].message.content`. Even sends `model: openclaw` and `x-openclaw-agent-id: main`. Map them to the values your agent expects when needed.
+4. Even sends only the current question. Resume one stable session per saved connection. OpenClaw can use a fixed `user` and Hermes a fixed `X-Hermes-Session-Id`. A Claude Code or Codex adapter can save and resume the CLI session or thread ID. To test, tell the selected agent a phrase and ask it to repeat the phrase in a second message.
+
+[Even’s Custom Agent Setup Guide](https://support.evenrealities.com/hc/en-us/articles/18505639031055-Custom-Agent-Setup-Guide)

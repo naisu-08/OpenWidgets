@@ -56,7 +56,7 @@ SLOT_KEYS = ("mode", "category", "updated", "boards", "history", "nav", "slack")
 # avatar; an avatar alone changes only the picture. An explicit avatar ("none" included) wins.
 AVATAR = "avatar"
 # "editor" ("muse" or "orca"): who makes the request, given once at its top level (update, slots,
-# spread, notify). The openwidgets CLI sends "orca"; the bridge's voice replies are Orca's too.
+# spread, notify). Omit it for unsigned writes.
 EDITOR = "editor"
 LEGACY_SIGNATURE = re.compile(r"(Muse|Orca)(?:[ \t　]+夜)?")
 PAGE_CUE = re.compile(r"Next: Slot [1-4]|Truncated \([0-9]+ pages\)")

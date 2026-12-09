@@ -37,7 +37,7 @@ EXAMPLES = """例:
   openwidgets spread --slots 1-3 --item 'A案…' --item 'B案…'   # Slot 1〜3 に項目を分けて表示
   openwidgets clear --slot 1-4             # Slot 1〜4 を空きに戻す
   openwidgets notify --title 確認 --body 'ボードを見てください'   # 通知（Home にも表示）
-  openwidgets set --slot 4 --mode brief --title 完了 --card 'テストOK'   # 右下に Orca の顔（orca:normal）
+  openwidgets set --slot 4 --mode brief --title 完了 --card 'テストOK'   # 署名・アバターなし
   openwidgets set --slot 4 --mode brief --title 完了 --card 'テストOK' --avatar muse:happy   # 表情を指定
   openwidgets set --slot 4 --mode brief --card 'Muse の依頼で表示' --editor muse   # Muse の顔（muse:normal）
   openwidgets notify --title 注意 --body '確認してください' --avatar muse:alert
@@ -53,8 +53,8 @@ STATES = {"active": "有効", "inactive": "オフ", "never": "未接続"}
 SLOT_HELP = "home または 1〜4"
 AVATAR_HELP = ("右下 80×80 のアバター。none（非表示）または <キャラ>:<表情>（例 orca:happy / muse:normal / "
                "muse:thinking / muse:alert。muse・orca とも 22 表情）。assets/avatars/<キャラ>/<表情>.png を置けば追加できます。"
-               "本文と一緒に書くとき省略すると --editor の normal の顔（既定 orca:normal）になります")
-EDITOR_HELP = ("書き込むエージェント（muse / orca、既定 orca）。更新日時の後ろに表示します。--avatar を省略して本文を書くと、右下にその"
+               "本文と一緒に書くとき省略すると、指定した --editor の normal の顔を表示します（既定は非表示）")
+EDITOR_HELP = ("書き込むエージェント（muse / orca）。省略または none で署名なし。指定した名前は更新日時の後ろに表示します。--avatar を省略して本文を書くと、右下にその"
                "エージェントの normal の顔を出します（--avatar で表情を指定、--avatar none で非表示）")
 SIDE_HELP = ("右上 80×100 の画像（v0.4.0、アバターの上）。none（既定）、arrow:up|down|left|right|up-left|up-right|train、"
              "progress:0〜100、badge:0〜9999999、登録画像 <グループ>:<名前>（assets/side/ か assets/avatars/ の PNG。"
@@ -97,9 +97,7 @@ def add_side_options(command, prefix=""):
 
 
 def add_editor_option(command):
-    # This CLI talks to the loopback bridge only and is the tool Orca's agents are told to use, so
-    # its writes are Orca's unless --editor says otherwise.
-    command.add_argument("--editor", choices=EDITORS, default="orca", help=EDITOR_HELP)
+    command.add_argument("--editor", choices=("none", *EDITORS), default="none", help=EDITOR_HELP)
 
 
 def side_image(parser, args):
@@ -235,6 +233,8 @@ def artwork_fields(parser, args):
 
 
 def payload_for(parser, args):
+    editor = getattr(args, "editor", "none")
+    attribution = {} if editor == "none" else {"editor": editor}
     if args.command == "show":
         return {"action": "show", "slot": args.slot or HOME}
     if args.command == "clear":
@@ -250,7 +250,7 @@ def payload_for(parser, args):
         picture = side_image(parser, args)
         if picture:
             item["side_image"] = picture
-        return {"notify": item, "editor": args.editor}
+        return {"notify": item, **attribution}
     if args.command == "activity":
         return {"activity": {str(slot): args.state for slot in args.slot}}
     if args.command == "tiles":
@@ -267,7 +267,7 @@ def payload_for(parser, args):
         if picture is not None:
             payload["side_image"] = picture
         payload["slot"] = args.slot
-        payload["editor"] = args.editor
+        payload.update(attribution)
         return payload
     if args.command == "mode":
         payload = {"mode": args.mode}
@@ -293,7 +293,7 @@ def payload_for(parser, args):
             if not text.strip():
                 parser.error("表示する文章が空です")
             spec["text"] = text
-        payload = {"spread": spec, "editor": args.editor}
+        payload = {"spread": spec, **attribution}
         item = notify_item(parser, args)
         if item:
             payload["notify"] = item
@@ -319,7 +319,7 @@ def payload_for(parser, args):
         item = notify_item(parser, args)
         if item:
             payload["notify"] = item
-        payload["editor"] = args.editor
+        payload.update(attribution)
     if args.slot != HOME:
         payload["slot"] = args.slot
     return payload

@@ -11,3 +11,5 @@ OpenWidgets puts text, photos and charts on the Even G2 dashboard. Show a short 
 - **Edit from an agent** by installing the OpenWidgets skill and giving it the bridge credentials and the slots it may update. [OpenWidgets skill](orca-canvas-widget/distribution/skills/openwidgets/SKILL.md)
 
 The widget package contains the phone settings page and dashboard layouts. The bridge stores updates and serves the data fetched by each widget. [Widget source](orca-canvas-widget/) · [Bridge source](openwidgets-bridge/)
+
+Widget updates work without Orca. To speak to your agent in Even AI, register its service as an Even Custom Agent. Your agent can implement an adapter if it needs one. [Set up a Custom Agent](orca-canvas-widget/distribution/setup.en.md#connect-an-even-ai-custom-agent)

@@ -19,3 +19,5 @@ OpenWidgetsは空き枠に合わせて1〜5個使えます。
 - [OpenWidgetsスキル](orca-canvas-widget/distribution/skills/openwidgets/SKILL.md)は、導入済みの環境でエージェントにウィジェットを編集させる場合に追加できます。
 
 [利用者向けガイド](orca-canvas-widget/distribution/README.md)に、枠の使い方とレイアウトの作例をまとめています。
+
+Orcaをインストールせずにウィジェットを更新できます。Even AIで同じエージェントと話すには、使いたいエージェントのサービスをEven公式のCustom Agentに登録します。必要なアダプターは接続仕様に沿って各エージェントで実装できます。[Custom Agentの設定](orca-canvas-widget/distribution/setup.md#even-aiのcustom-agentを接続する)

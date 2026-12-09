@@ -85,6 +85,22 @@ class CommonLayoutTest(unittest.TestCase):
         self.assertEqual(status, 200)
         return payload
 
+    def test_dashboard_without_an_orca_connection(self):
+        with patch.dict(server.os.environ, {}, clear=True):
+            self.assertFalse(server.Config().orca_enabled)
+        with patch.dict(server.os.environ, {"ORCA_CHAT_ID": "existing-chat"}, clear=True):
+            self.assertTrue(server.Config().orca_enabled)
+            with patch.dict(server.os.environ, {"BRIDGE_ORCA_ENABLED": "false"}):
+                self.assertFalse(server.Config().orca_enabled)
+
+        question = {"model": "openclaw", "messages": [{"role": "user", "content": "Hello"}]}
+        self.assertEqual(self.call("/v1/models", bearer=False)[0], 401)
+        self.assertEqual(self.call("/v1/models")[0], 503)
+        self.assertEqual(self.call("/v1/chat/completions", question)[0], 503)
+        update = {"slot": 4, "mode": "brief", "title": "Test board", "card": "Agent-neutral update"}
+        self.assertEqual(self.call(server.CANVAS_UPDATE, update)[0], 200)
+        self.assertIn("Test board", self.get("4")["card_header"])
+
     def bounds(self, payload):
         self.assertEqual(set(payload), set(MANIFEST["bindings"]))
         for view, width in (("card", 352), ("expanded", 576)):
