@@ -1,0 +1,14 @@
+# OpenWidgets for Even G2
+
+OpenWidgetsは、Even G2のダッシュボードに文章・写真・グラフを表示するウィジェットです。何をどの枠に表示するか、文章量や画像の有無を、利用者が用途に合わせて決められます。
+
+## 使い始める
+
+[導入ガイド](orca-canvas-widget/distribution/setup.md)に沿って、まず1枠でカードと拡張表示を確認します。パッケージは、利用するHTTPS接続先を指定してビルドします。
+
+- [ウィジェットのソース](orca-canvas-widget/)には、Even Hubアプリの設定画面と、表示枠を定義するファイルがあります。
+- [ブリッジのソース](openwidgets-bridge/)には、ウィジェットが表示するデータの更新と取得を扱うサーバーがあります。
+- [レイアウトスタジオ](orca-canvas-widget/distribution/tools/layout-studio/index.html)は、ダウンロードしたHTMLをブラウザで開いて使います。白紙または作例から始められます。
+- [OpenWidgetsスキル](orca-canvas-widget/distribution/skills/openwidgets/SKILL.md)は、導入済みの環境でエージェントにウィジェットを編集させる場合に追加できます。
+
+[利用者向けガイド](orca-canvas-widget/distribution/README.md)に、枠の使い方とレイアウトの作例をまとめています。

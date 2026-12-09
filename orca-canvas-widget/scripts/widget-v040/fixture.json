@@ -1,0 +1,29 @@
+{
+  "config": {
+    "apiToken": "sample"
+  },
+  "response": {
+    "card_img": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAOUlEQVR42mNgGAWkgv8UApoaTtASolxBhAMHjwWkBsngs2A0DkbjgHZxMHQsGLpxMKjrhNEqm2QAABPhvV8TWBavAAAAAElFTkSuQmCC",
+    "card_header": "Home",
+    "card_meta": "09:00",
+    "card_full": "要確認 1件 · Slack 2件",
+    "card_footer": "Hey Even で返答",
+    "card_avatar": "iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAAMElEQVR42u3BMQEAAADCoPVPbQ0PoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAXA2RQAAEB5C4HAAAAAElFTkSuQmCC",
+    "card_wrap_top": "",
+    "card_wrap_low": "",
+    "card_wrap_foot": "",
+    "card_side": "iVBORw0KGgoAAAANSUhEUgAAAFAAAABkCAYAAAAR+rcWAAAANklEQVR42u3BMQEAAADCoPVPbQsvoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+Bn1kAAHqOJiNAAAAAElFTkSuQmCC",
+    "card_side_body": "",
+    "exp_img": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAOUlEQVR42mNgGAWkgv8UApoaTtASolxBhAMHjwWkBsngs2A0DkbjgHZxMHQsGLpxMKjrhNEqm2QAABPhvV8TWBavAAAAAElFTkSuQmCC",
+    "exp_header": "OpenWidgets Home",
+    "exp_meta": "09:00",
+    "exp_full": "要確認 1件 · Slack 2件",
+    "exp_footer": "Home · notices & replies",
+    "exp_avatar": "iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAAMElEQVR42u3BMQEAAADCoPVPbQ0PoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAXA2RQAAEB5C4HAAAAAElFTkSuQmCC",
+    "exp_wrap_top": "",
+    "exp_wrap_low": "",
+    "exp_wrap_foot": "",
+    "exp_side": "iVBORw0KGgoAAAANSUhEUgAAAFAAAABkCAYAAAAR+rcWAAAANklEQVR42u3BMQEAAADCoPVPbQsvoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+Bn1kAAHqOJiNAAAAAElFTkSuQmCC",
+    "exp_side_body": ""
+  }
+}

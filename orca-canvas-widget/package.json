@@ -1,0 +1,20 @@
+{
+  "name": "openwidgets-widget",
+  "private": true,
+  "version": "0.6.3",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/settings.js --bundle --drop:console --format=iife --target=safari16 --outfile=public/settings.js",
+    "pack": "npm run build && evenhub pack app.json public --sdk-ver 0.0.16 -o openwidgets.ehpk",
+    "qr": "evenhub qr",
+    "pack:slots": "npm run build && node scripts/build-slots.mjs",
+    "pack:slot4-tiles": "npm run build && node scripts/build-slots.mjs --tiles-slot 4 --only 4"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "0.0.16"
+  },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "0.3.1",
+    "esbuild": "0.25.12"
+  }
+}

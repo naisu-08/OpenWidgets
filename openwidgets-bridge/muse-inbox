@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Send, read and acknowledge messages for Muse through the local bridge."""
+
+import argparse
+import http.client
+import json
+import os
+import sys
+from pathlib import Path
+from urllib.parse import urlencode
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+from muse_inbox import ACK_PATH, FIELD_LIMITS, INBOX_PATH
+from server import load_dotenv
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse errors can echo arbitrary arguments, including credentials.
+        self.print_usage(sys.stderr)
+        self.exit(2, "引数を確認してください。各コマンドの --help で使い方を表示できます。\n")
+
+
+def main():
+    parser = Parser(prog="muse-inbox", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    send = commands.add_parser("send", help="Muse 宛てにメッセージを送る")
+    send.add_argument("--subject", default="")
+    content = send.add_mutually_exclusive_group(required=True)
+    content.add_argument("--body")
+    content.add_argument("--body-file", metavar="PATH", help="UTF-8 の本文ファイル")
+    send.add_argument("--in-reply-to", default="")
+    listing = commands.add_parser("list", help="未読メッセージを古い順に表示する")
+    listing.add_argument("--since", help="メッセージ ID、ISO 8601 時刻、または Unix 秒")
+    listing.add_argument("--json", action="store_true")
+    ack = commands.add_parser("ack", help="指定したメッセージを既読にする")
+    ack.add_argument("ids", metavar="ID", nargs="+")
+    args = parser.parse_args()
+    load_dotenv(ROOT / ".env")
+    token = os.environ.get("BRIDGE_API_TOKEN", "").strip()
+    if not token:
+        parser.exit(1, "ブリッジの認証設定を確認してください。\n")
+
+    path = INBOX_PATH
+    payload = None
+    if args.command == "send":
+        body = args.body
+        if args.body_file is not None:
+            try:
+                with Path(args.body_file).open(encoding="utf-8", newline="") as source:
+                    body = source.read(FIELD_LIMITS["body"] + 1)
+            except (OSError, ValueError):
+                parser.exit(1, "UTF-8 の本文ファイルを読み込めませんでした。\n")
+        payload = {"subject": args.subject, "body": body, "in_reply_to": args.in_reply_to}
+    elif args.command == "ack":
+        path = ACK_PATH
+        payload = {"ids": args.ids}
+    elif args.since is not None:
+        path += "?" + urlencode({"since": args.since})
+
+    conn = http.client.HTTPConnection("127.0.0.1", 8787, timeout=10)
+    try:
+        data = json.dumps(payload, ensure_ascii=False).encode() if payload is not None else None
+        conn.request("POST" if data is not None else "GET", path, data,
+                     {"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+        response = conn.getresponse()
+        if response.status != 200:
+            parser.exit(1, f"Muse inbox へのリクエストに失敗しました (HTTP {response.status})。\n")
+        result = json.load(response)
+    except (OSError, ValueError, http.client.HTTPException):
+        parser.exit(1, "Muse inbox と通信できませんでした。\n")
+    finally:
+        conn.close()
+
+    if args.command == "list" and not args.json:
+        output = []
+        for row in result["messages"]:
+            reply = f" (返信先 {row['in_reply_to']})" if row["in_reply_to"] else ""
+            output.append(f"{row['id']}  {row['created_at']}  {row['subject']}{reply}\n{row['body']}")
+        text = "\n\n".join(output) or "未読メッセージはありません。"
+    else:
+        text = json.dumps(result, ensure_ascii=False, indent=2)
+    print(text.replace(token, "[非表示]"))
+
+
+if __name__ == "__main__":
+    main()

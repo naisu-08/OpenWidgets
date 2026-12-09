@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""Edit the owner's OpenWidgets (Home + slots 1-4 on the Even G2 dashboard) through the loopback bridge.
+
+Installed as `openwidgets`; the earlier name `orca-canvas` is the same program.
+"""
+import argparse
+import base64
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+from canvas_avatars import EDITORS
+from canvas_store import DYNAMIC, HOME, MODES, SLOTS, parse_slot, parse_slots, slot_label
+from server import load_dotenv
+
+PROG = Path(sys.argv[0]).name if Path(sys.argv[0]).name in ("openwidgets", "orca-canvas") else "openwidgets"
+
+DESCRIPTION = """Even G2 ダッシュボードの OpenWidgets（Home と Slot 1〜4 の5つ）を更新します。
+Home = 通知・返答（OpenWidgets Home。通知と音声返答が自動で表示されます）、
+Slot 1〜4 = 自由スロット（OpenWidgets 1〜4）。--slot は home または 1〜4。
+--slot を省略したコマンドは Home を操作します。旧名 orca-canvas も同じコマンドです。"""
+
+EXAMPLES = """例:
+  openwidgets show                         # 全5つの一覧（稼働状態・モード・タイトル・要約）
+  openwidgets show --slot 3                # Slot 3 の詳細（JSON）
+  openwidgets mode tasks --slot 3          # Slot 3 をタスク表示に
+  openwidgets mode news --category tech --slot 1
+  openwidgets mode news --slot home        # Home をニュースに
+  openwidgets set --slot 4 --mode brief --title 買い物 --card $'牛乳\\n卵'
+  openwidgets spread --title ニュース --file news.txt          # 有効な自由スロットへ自動分割（1/3 など）
+  openwidgets spread --slots 1-3 --item 'A案…' --item 'B案…'   # Slot 1〜3 に項目を分けて表示
+  openwidgets clear --slot 1-4             # Slot 1〜4 を空きに戻す
+  openwidgets notify --title 確認 --body 'ボードを見てください'   # 通知（Home にも表示）
+  openwidgets set --slot 4 --mode brief --title 完了 --card 'テストOK'   # 右下に Orca の顔（orca:normal）
+  openwidgets set --slot 4 --mode brief --title 完了 --card 'テストOK' --avatar muse:happy   # 表情を指定
+  openwidgets set --slot 4 --mode brief --card 'Muse の依頼で表示' --editor muse   # Muse の顔（muse:normal）
+  openwidgets notify --title 注意 --body '確認してください' --avatar muse:alert
+  openwidgets set --slot 4 --mode nav --title 道案内 --card '駅まで徒歩8分' --side-image arrow:right --avatar muse:navi
+  openwidgets set --slot 4 --mode nav --card '駅まで徒歩8分' --side-image-file route.png   # 地図などの PNG
+  openwidgets set --slot 4 --mode nav --side-image weather:sunny   # 本文はそのまま右上の画像だけ替える
+  openwidgets activity off --slot 4        # Slot 4 を手動でオフ扱い（auto で自動判定に戻す）
+  openwidgets tiles --slot 4 --files TL.png TR.png BL.png BR.png --title 黒板 --detail 'Expanded の本文'
+                                           # Card 中央 200×200 に画像 4 枚（各 100×100 を等倍、v0.5.1 の OpenWidgets 4）
+  openwidgets tiles --slot 4 --image chalk-200.png          # 1 枚（200×200 推奨）を 2×2 に自動分割"""
+
+STATES = {"active": "有効", "inactive": "オフ", "never": "未接続"}
+SLOT_HELP = "home または 1〜4"
+AVATAR_HELP = ("右下 80×80 のアバター。none（非表示）または <キャラ>:<表情>（例 orca:happy / muse:normal / "
+               "muse:thinking / muse:alert。muse・orca とも 22 表情）。assets/avatars/<キャラ>/<表情>.png を置けば追加できます。"
+               "本文と一緒に書くとき省略すると --editor の normal の顔（既定 orca:normal）になります")
+EDITOR_HELP = ("書き込むエージェント（muse / orca、既定 orca）。更新日時の後ろに表示します。--avatar を省略して本文を書くと、右下にその"
+               "エージェントの normal の顔を出します（--avatar で表情を指定、--avatar none で非表示）")
+SIDE_HELP = ("右上 80×100 の画像（v0.4.0、アバターの上）。none（既定）、arrow:up|down|left|right|up-left|up-right|train、"
+             "progress:0〜100、badge:0〜9999999、登録画像 <グループ>:<名前>（assets/side/ か assets/avatars/ の PNG。"
+             "例 weather:sunny・muse:navi）、または data:image/png;base64,…。本文と一緒に書くとき省略すると前の画像は消えます")
+SIDE_FILE_HELP = "--side-image の代わりに PNG ファイル（256 KB・1 辺 1024 px まで）を送る。ブリッジが 80×100・16 階調に縮めて保存"
+MAX_SIDE_FILE = 256 * 1024
+TILE_LAYOUTS = ("2x2-full", "2x2-center")
+TILES_HELP = ("Card を画像 4 枚（2×2、各 100×100・中央 200×200）で表示します（mode tiles）。画像が出るのは v0.5.1 のウィジェット"
+              "（いまは OpenWidgets 4）の Card だけで、Expanded と v0.4.0 以前のウィジェットには --title / --detail / "
+              "--footer の文字を出します。各 PNG は 256 KB・1 辺 1024 px まで。ブリッジが 16 階調（黒は透明）に変換して保存します")
+LAYOUT_HELP = ("2x2-center（既定）= 各タイルを 100×100 に縦横比を保って収め、Card 中央 200×200（原点 76,44）に表示"
+               "（100×100 なら等倍。--image は 200×200 に収めて 4 分割）。2x2-full は v0.5.0 の名残で、受け付けますが"
+               "同じく 200×200（各 100×100）で表示します（ウィジェットの画像は 1 枚 100×100 まで）")
+
+
+def slot_arg(value):
+    try:
+        return parse_slot(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"スロットは {SLOT_HELP} で指定してください")
+
+
+def slots_arg(allowed):
+    def parse(value):
+        try:
+            return parse_slots(value, allowed)
+        except ValueError:
+            low, high = slot_label(allowed[0]), slot_label(allowed[-1])
+            example = "home,1-4 や 1,3" if HOME in allowed else "1-3 や 1,3,4"
+            raise argparse.ArgumentTypeError(f"{low}〜{high} を {example} の形で指定してください")
+    return parse
+
+
+def add_side_options(command, prefix=""):
+    command.add_argument("--expanded-image-file", metavar="PNG", help="展開ビューの160×200画像。noneで消去")
+    command.add_argument("--author", help="表示内容の著者。編集者と異なる場合も原著者を指定")
+    group = command.add_mutually_exclusive_group()
+    group.add_argument("--side-image", dest="side_image", metavar="VALUE", help=prefix + SIDE_HELP)
+    group.add_argument("--side-image-file", dest="side_image_file", metavar="PNG", help=SIDE_FILE_HELP)
+
+
+def add_editor_option(command):
+    # This CLI talks to the loopback bridge only and is the tool Orca's agents are told to use, so
+    # its writes are Orca's unless --editor says otherwise.
+    command.add_argument("--editor", choices=EDITORS, default="orca", help=EDITOR_HELP)
+
+
+def side_image(parser, args):
+    """The side_image value of --side-image or --side-image-file (as an inline PNG), or None."""
+    if getattr(args, "side_image_file", None):
+        try:
+            data = Path(args.side_image_file).read_bytes()
+        except OSError:
+            parser.error("PNG ファイルを読み込めません: " + args.side_image_file)
+        if data[:8] != b"\x89PNG\r\n\x1a\n" or len(data) > MAX_SIDE_FILE:
+            parser.error("--side-image-file は 256 KB 以下の PNG を指定してください")
+        return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
+    return getattr(args, "side_image", None)
+
+
+def png_file(parser, path, flag):
+    """A PNG file as a data: URL for --files / --image; "none" stays "none" (an empty tile)."""
+    if path == "none":
+        return "none"
+    try:
+        data = Path(path).read_bytes()
+    except OSError:
+        parser.error("PNG ファイルを読み込めません: " + path)
+    if data[:8] != b"\x89PNG\r\n\x1a\n" or len(data) > MAX_SIDE_FILE:
+        parser.error(f"{flag} は 256 KB 以下の PNG を指定してください: {path}")
+    return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
+
+
+def read_text(parser, source):
+    try:
+        return sys.stdin.read() if source == "-" else Path(source).read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        parser.error("ファイルを読み込めません: " + source)
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog=PROG, description=DESCRIPTION, epilog=EXAMPLES,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    show = commands.add_parser("show", help="全5つの一覧。--slot で1つの詳細（JSON）")
+    show.add_argument("--slot", type=slot_arg, help=f"詳細を見るスロット（{SLOT_HELP}）")
+    show.add_argument("--json", action="store_true", help="一覧も JSON で出力")
+
+    mode = commands.add_parser("mode", help="表示モードを切り替える")
+    mode.add_argument("mode", choices=MODES)
+    mode.add_argument("--category", choices=["general", "tech"])
+    mode.add_argument("--slot", type=slot_arg, default=HOME, help=f"対象（{SLOT_HELP}。既定 home）")
+
+    set_cmd = commands.add_parser("set", help="表示文またはルート・メンションを更新")
+    set_cmd.add_argument("--mode", choices=MODES, required=True)
+    set_cmd.add_argument("--slot", type=slot_arg, default=HOME, help=f"対象（{SLOT_HELP}。既定 home）")
+    for key in ("title", "card", "detail", "footer", "icon", "notify-title", "notify-body"):
+        set_cmd.add_argument("--" + key)
+    set_cmd.add_argument("--avatar", help=AVATAR_HELP)
+    add_editor_option(set_cmd)
+    add_side_options(set_cmd)
+    set_cmd.add_argument("--data", metavar="FILE", help="nav / slack 用 JSON。- で標準入力")
+    set_cmd.add_argument("--step", type=int, help="nav の次ステップ（先頭は 1）")
+
+    notify = commands.add_parser("notify", help="通知をキューに追加（Home にも表示）")
+    notify.add_argument("--title", required=True)
+    notify.add_argument("--body", required=True)
+    notify.add_argument("--footer", help="Home のフッターに出す短い補足")
+    notify.add_argument("--avatar", help="Home に通知と一緒に出すアバター（" + AVATAR_HELP + "）")
+    add_editor_option(notify)
+    add_side_options(notify, "Home に通知と一緒に出す画像。")
+
+    clear = commands.add_parser("clear", help="掲示板の内容と履歴を消去（Slot 1〜4 は空きに戻す）")
+    clear.add_argument("--slot", type=slots_arg(SLOTS), default=[HOME], metavar="N",
+                       help="対象（home、1〜4、1-4 のような範囲や home,1-4 も可。既定 home）")
+
+    spread = commands.add_parser(
+        "spread", help="長文・多項目を自由スロットへページ分割して表示",
+        description="長い文章や多くの項目を、自由スロット（Slot 1〜4）に 1 つ 1 ページで分けて表示します。"
+                    "各ページのヘッダーに 1/3 のようなページ表示、フッターに次のスロット（Next: Slot 2）を出します。")
+    source = spread.add_mutually_exclusive_group(required=True)
+    source.add_argument("--text", help="表示する文章（改行で段落・項目を区切る）")
+    source.add_argument("--file", metavar="FILE", help="文章を読むファイル。- で標準入力")
+    source.add_argument("--item", action="append",
+                        help="1 項目（繰り返し指定）。1 ページに収まる項目はスロットをまたいで割れません")
+    spread.add_argument("--slots", type=slots_arg(DYNAMIC), metavar="RANGE",
+                        help="使うスロット（例 1-3、1,3,4）。省略時は稼働中の自由スロットだけを自動選択")
+    spread.add_argument("--title", default="", help="各ページのタイトル（後ろに 1/3 などが付きます）")
+    spread.add_argument("--footer", default="", help="各ページのフッター（後ろに Next: Slot 2 などが付きます）")
+    spread.add_argument("--icon", help="ヘッダーのアイコン（既定 brief）")
+    spread.add_argument("--avatar", help="各ページ右下のアバター（" + AVATAR_HELP + "）")
+    add_editor_option(spread)
+    add_side_options(spread, "各ページ右上の画像。")
+    spread.add_argument("--rest", choices=["auto", "clear", "keep"], default="auto",
+                        help="ページがスロットより少ないときの余ったスロット: auto=前回の分割ページが残るものだけ空きに戻す"
+                             "（既定）、clear=すべて空きに戻す、keep=そのまま")
+    spread.add_argument("--notify-title")
+    spread.add_argument("--notify-body")
+
+    tiles = commands.add_parser("tiles", help="Card 中央 200×200 を画像 4 枚（各 100×100）で表示（v0.5.1、OpenWidgets 4）",
+                                description=TILES_HELP)
+    tiles.add_argument("--slot", type=slot_arg, default=4,
+                       help=f"対象（{SLOT_HELP}。既定 4：v0.5.1 のウィジェットは OpenWidgets 4 だけでした。v0.5.2 で v0.4.0 のレイアウトに戻したため、いまタイルを表示するウィジェットはありません）")
+    picture = tiles.add_mutually_exclusive_group(required=True)
+    picture.add_argument("--files", nargs=4, metavar=("TL", "TR", "BL", "BR"),
+                         help="左上・右上・左下・右下の PNG。none でそのタイルを空き（透明）にする")
+    picture.add_argument("--image", metavar="PNG", help="1 枚の PNG（200×200 なら等倍）。ブリッジが 200×200 に収めて 2×2 に等分する")
+    tiles.add_argument("--layout", choices=TILE_LAYOUTS, help=LAYOUT_HELP)
+    for key in ("title", "card", "detail", "footer", "icon"):
+        tiles.add_argument("--" + key)
+    tiles.add_argument("--avatar", help="Expanded 右下のアバター（" + AVATAR_HELP + "）")
+    add_editor_option(tiles)
+    add_side_options(tiles, "Expanded 右上の画像。")
+
+    activity = commands.add_parser("activity", help="スロットの有効/オフ判定を手動で上書き（auto で自動判定に戻す）")
+    activity.add_argument("state", choices=["on", "off", "auto"])
+    activity.add_argument("--slot", type=slots_arg(SLOTS), required=True, metavar="N",
+                          help="対象（home、1〜4。1-4 のような範囲も可）")
+    return parser
+
+
+def notify_item(parser, args):
+    if args.notify_body is None and args.notify_title is None:
+        return None
+    if not args.notify_body or not args.notify_title:
+        parser.error("--notify-title と --notify-body を両方指定してください")
+    return {"title": args.notify_title, "body": args.notify_body}
+
+
+def artwork_fields(parser, args):
+    fields = {}
+    if args.expanded_image_file is not None:
+        fields["expanded_image"] = png_file(parser, args.expanded_image_file, "--expanded-image-file")
+    if args.author is not None:
+        fields["author"] = args.author
+    return fields
+
+
+def payload_for(parser, args):
+    if args.command == "show":
+        return {"action": "show", "slot": args.slot or HOME}
+    if args.command == "clear":
+        if args.slot == [HOME]:
+            return {"clear": True}
+        return {"slots": {str(slot): {"clear": True} for slot in args.slot}}
+    if args.command == "notify":
+        item = {"title": args.title, "body": args.body, **artwork_fields(parser, args)}
+        if args.footer:
+            item["footer"] = args.footer
+        if args.avatar:
+            item["avatar"] = args.avatar
+        picture = side_image(parser, args)
+        if picture:
+            item["side_image"] = picture
+        return {"notify": item, "editor": args.editor}
+    if args.command == "activity":
+        return {"activity": {str(slot): args.state for slot in args.slot}}
+    if args.command == "tiles":
+        payload = {"mode": "tiles", **artwork_fields(parser, args)}
+        if args.files:
+            payload["tiles"] = [png_file(parser, path, "--files") for path in args.files]
+        else:
+            payload["image"] = png_file(parser, args.image, "--image")
+        if args.layout:
+            payload["layout"] = args.layout
+        payload.update({key: getattr(args, key) for key in ("title", "card", "detail", "footer", "icon", "avatar")
+                        if getattr(args, key) is not None})
+        picture = side_image(parser, args)
+        if picture is not None:
+            payload["side_image"] = picture
+        payload["slot"] = args.slot
+        payload["editor"] = args.editor
+        return payload
+    if args.command == "mode":
+        payload = {"mode": args.mode}
+        if args.category:
+            payload["category"] = args.category
+    elif args.command == "spread":
+        spec = {"title": args.title, "rest": args.rest, **artwork_fields(parser, args)}
+        if args.footer:
+            spec["footer"] = args.footer
+        if args.icon:
+            spec["icon"] = args.icon
+        if args.avatar:
+            spec["avatar"] = args.avatar
+        picture = side_image(parser, args)
+        if picture:
+            spec["side_image"] = picture
+        if args.slots:
+            spec["slots"] = args.slots
+        if args.item:
+            spec["items"] = args.item
+        else:
+            text = args.text if args.text is not None else read_text(parser, args.file)
+            if not text.strip():
+                parser.error("表示する文章が空です")
+            spec["text"] = text
+        payload = {"spread": spec, "editor": args.editor}
+        item = notify_item(parser, args)
+        if item:
+            payload["notify"] = item
+        return payload
+    else:
+        payload = {key: getattr(args, key) for key in ("mode", "title", "card", "detail", "footer", "icon", "avatar")
+                   if getattr(args, key) is not None}
+        picture = side_image(parser, args)
+        if picture is not None:
+            payload["side_image"] = picture
+        payload.update(artwork_fields(parser, args))
+        if args.data is not None:
+            if args.mode not in ("nav", "slack"):
+                parser.error("--data は nav または slack で使えます")
+            try:
+                payload[args.mode] = json.loads(read_text(parser, args.data))
+            except ValueError:
+                parser.error("JSON ファイルを読み込めません")
+        if args.step is not None:
+            if args.mode != "nav" or args.step < 1:
+                parser.error("--step は nav で 1 以上を指定してください")
+            payload["step"] = args.step - 1
+        item = notify_item(parser, args)
+        if item:
+            payload["notify"] = item
+        payload["editor"] = args.editor
+    if args.slot != HOME:
+        payload["slot"] = args.slot
+    return payload
+
+
+def table(result):
+    rows = result.get("slots") or []
+    active = [slot_label(row["slot"]) for row in rows if row["role"] == "free" and row["active"]]
+    lines = [f"OpenWidgets  未配信通知 {result.get('pending', 0)}件  有効な自由スロット: "
+             + (", ".join(active) if active else "なし（spread は Slot 1〜4 へ配置）")]
+    for row in rows:
+        role = "通知・返答" if row["role"] == "notice" else "自由"
+        state = STATES.get(row["state"], row["state"])
+        if row.get("seen_ago"):
+            state += f"（{row['seen_ago']}）"
+        if row.get("forced"):
+            state += "［手動］"
+        if row.get("empty"):
+            body = "Empty"
+        else:
+            title = row["title"] + (f" {row['page']}" if row.get("page") else "")
+            summary = row["summary"]
+            body = f"{row['mode']}  「{title}」 {summary[:60]}{'…' if len(summary) > 60 else ''}"
+            if row.get("avatar", "none") != "none":
+                body += f"  ({row['avatar']})"
+            if row.get("side_image", "none") != "none":
+                body += f"  [右上: {row['side_image']}]"
+            if row.get("tiles", "none") != "none":
+                body += f"  [tiles {row['tiles']}]"
+        updated = time.strftime("%m/%d %H:%M", time.localtime(row["updated"])) if row.get("updated") else ""
+        lines.append(f"{slot_label(row['slot']):<6} {role:<6} {state:<14} {body}  [{updated}]")
+    lines.append(f"詳細: {PROG} show --slot home|1〜4")
+    return "\n".join(lines)
+
+
+def main():
+    parser = build_parser()
+    args = parser.parse_args()
+    payload = payload_for(parser, args)
+    load_dotenv(ROOT / ".env")
+    token = os.environ.get("BRIDGE_API_TOKEN", "").strip()
+    if not token:
+        parser.exit(1, "ブリッジの認証設定を確認してください。\n")
+    request = urllib.request.Request("http://127.0.0.1:8787/api/canvas/update",
+                                     data=json.dumps(payload).encode(), method="POST",
+                                     headers={"Content-Type": "application/json", "Authorization": "Bearer " + token})
+    try:
+        # This client uses only the fixed loopback address.
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        # An inline side image of up to 1024 px takes the bridge about a second to fit.
+        with opener.open(request, timeout=30) as response:
+            result = json.load(response)
+    except urllib.error.HTTPError as error:
+        parser.exit(1, f"更新できませんでした (HTTP {error.code})。入力値と認証を確認してください。\n")
+    except (ValueError, OSError):
+        parser.exit(1, "ブリッジに接続できませんでした。\n")
+    if args.command == "show" and args.slot is None and not args.json:
+        print(table(result).replace(token, "[非表示]"))
+        return
+    if args.command == "show" and args.slot is None:
+        result = {"pending": result.get("pending"), "slots": result.get("slots")}
+    print(json.dumps(result, ensure_ascii=False, indent=2).replace(token, "[非表示]"))
+    if args.command == "spread":
+        if result.get("truncated"):
+            print(f"注意: 全{result['pages_needed']}ページのうち {result['pages']}ページだけ表示しました"
+                  "（スロットが足りません）。文章を短くするかスロットを増やしてください。", file=sys.stderr)
+        if result.get("fallback"):
+            print("注意: 稼働中の自由スロットが見つからないため、Slot 1〜4 へ配置しました。", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

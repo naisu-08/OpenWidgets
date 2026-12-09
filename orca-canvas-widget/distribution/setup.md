@@ -1,0 +1,75 @@
+# OpenWidgetsの導入ガイド
+
+最初は、自分が試したい用途のウィジェットを1枠だけ入れます。ゴールは、テスト用の文章がカードに出て、拡張表示で補足と画像を読めることです。
+
+| 手元にあるもの | 始めるところ |
+| --- | --- |
+| 管理者から受け取ったOpenWidgetsのインストール案内、HTTPS接続先、トークン | [1枠を導入する](#1枠を導入する) |
+| OpenWidgetsのソース一式。HTTPS接続先やウィジェットはこれから用意する | [自分で接続先と1枠を用意する](#自分で接続先と1枠を用意する) |
+
+すでにEven AIのカスタムエージェントを設定している場合は、その接続先がOpenWidgetsの `/api/canvas/*` に対応しているか確認してください。
+
+## 1枠を導入する
+
+1. Even G2をEven Realitiesアプリ（2.5.0以降）に接続します。空いているダッシュボード枠が1つあることを確認します。[Even Hubのウィジェット仕様](https://hub.evenrealities.com/docs/build/widgets)
+2. 管理者の案内から、手元のHTTPS接続先に対応したOpenWidgetsを1本インストールします。自分のEven HubアカウントにアップロードしたPrivateビルドはEvenアプリのPrivate buildsから、招待されたBetaビルドは招待受諾後にBeta testerからインストールします。[Private Testing](https://hub.evenrealities.com/docs/test/private-testing)・[Beta Testing](https://hub.evenrealities.com/docs/test/beta-testing)
+3. インストールしたウィジェットの設定を開き、対応するトークンを入力します。**Test connection**で接続を確認し、**Save to Even**で保存します。iPhoneがそのHTTPS接続先に届くことと、パッケージに組み込まれた接続先が合っていることを確認してください。現行版の設定画面で入力するのはトークンです。
+4. 設定を閉じ、Evenアプリでウィジェットをダッシュボードに追加します。設定画面のプレビューで見えた内容を、カードと拡張表示の両方で確認します。[ウィジェットのプレビューと追加](https://hub.evenrealities.com/docs/build/widgets#preview-and-test)
+5. 編集側でも、同じ接続先とトークンを設定します。[更新のサンプル](skills/openwidgets/references/update-api.md#カード文拡張本文画像を同時に更新する)に手元のPNGを渡し、`slot` をインストールした枠に合わせて送ります。保存結果が `ok: true` になり、次の取得でカードに要約、拡張表示に補足と画像が出れば接続完了です。更新間隔は現行版で通常60秒です。
+
+## 自分で接続先と1枠を用意する
+
+現行ソースを使う開発者向けの手順です。リポジトリの `openwidgets-bridge/` がブリッジ、`orca-canvas-widget/` がウィジェットの作業フォルダーです。ブリッジにはPython 3、パッケージの作成にはNode.jsとnpm、インストールにはEven Hub開発者アカウントを使います。検証ではNode.js 22系と現行の0.6.3レイアウトを使いました。
+
+### ブリッジを起動する
+
+1. ブリッジの作業コピーで新しい `.env` を作ります。現行環境の設定や状態は引き継がず、`BRIDGE_API_TOKEN` にはこの環境専用のトークンを使います。次のコマンドは `.env` がある場合に上書きを防ぎます。
+
+   ```sh
+   (umask 077; set -C; {
+     printf 'BRIDGE_HOST=127.0.0.1\nBRIDGE_PORT=8787\n'
+     printf 'BRIDGE_API_TOKEN='
+     python3 -c 'import secrets; print(secrets.token_urlsafe(32))'
+   } > .env)
+   ```
+
+2. `python3 -u server.py` で起動します。別のターミナルで `curl -fsS http://127.0.0.1:8787/health` を実行し、HTTPで応答することを確認します。8787が使用中なら、空いているポートを `BRIDGE_PORT` に指定し、確認URLと転送先も合わせます。ウィジェットの読み書きだけなら、Even AIの音声連携やOrcaのセットアップは省略できます。
+3. iPhoneと編集側の両方がアクセスできるHTTPS接続先を用意し、そのアクセスをブリッジのポート8787に転送します。HTTPS経由の `/health` と、トークンを使った `/api/canvas/widget` の読み取りを確認します。接続先の例は `https://widgets.example.org` です。
+
+### 利用する接続先でパッケージを作る
+
+ウィジェットの作業コピーで、次の値をすべて手元のHTTPS接続先にそろえます。トークンはパッケージに入れず、インストール後に入力します。
+
+| ファイル | 変更する項目 |
+| --- | --- |
+| `app.json` | `package_id` を自分が管理するIDに変更し、ネットワーク許可 `permissions[].whitelist` にHTTPS接続先のオリジンを指定 |
+| `src/settings.js` | `api` に同じ接続先の `/api/canvas/` を指定 |
+| `public/widget/manifest.json` | `data.endpoint` と `data.request.url` を `/api/canvas/widget` に、`notify.endpoint` を `/api/canvas/notify` に設定 |
+
+旧版・タイル版をビルドする場合は `scripts/widget-v040/manifest.json` の接続先も変更します。Home は `npm run pack`、4枠すべては `npm run pack:slots` で作成できます。QRプレビューは `npm run qr -- --url <設定ページのHTTPS URL>` を使います。
+
+`data.request.url` にスロット番号を付けずに設定します。パッケージを作るときに指定した番号が追加されます。以下はSlot 4を1本作る例です。SlotのIDはHomeのIDに `.slot4` などを加えたものです。接頭辞は `OPENWIDGETS_PACKAGE_PREFIX` で変更できます。
+
+```sh
+npm ci
+npm run build
+node scripts/build-slots.mjs --only 4
+```
+
+できた `dist/openwidgets-slot4.ehpk` を、自分のEven HubアカウントでPrivateビルドとしてアップロードします。その後は[1枠を導入する](#1枠を導入する)の手順で、スマートフォンの設定・接続・初回表示を確認できます。通知を試す場合は別途Homeのビルドと通知許可が必要です。表示の確認にはQRプレビューも使えます。通知の確認にはインストール済みビルドを使います。[Private Testing](https://hub.evenrealities.com/docs/test/private-testing)・[Widget preview](https://hub.evenrealities.com/docs/build/widgets#preview-and-test)
+
+## 好みを設定して使い始める
+
+- 1枠で表示できたら、天気、タスク、画像付きニュースなど必要な用途にだけ追加の枠を使います。顔の有無、文章量、使う言語は用途に合わせて指定します。
+- 文字や画像の配置を考えるときは、同梱の[レイアウトスタジオ](tools/layout-studio/index.html)をブラウザで開きます。白紙から作成して、カードと拡張表示を並べて確認できます。実機への適用を依頼する際は、書き出した配置案か指示文を渡します。
+- Codexに編集を任せる場合は、[`openwidgets`スキルのフォルダー](skills/openwidgets/SKILL.md)をリポジトリの `.agents/skills/` か `~/.agents/skills/` に置きます。更新APIと同じ接続先、資格情報、使ってよい枠を知らせます。たとえば「4番を買い物メモに使う。カードは短く、顔は表示しない」と指定できます。[Codexのスキル導入手順](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+- Even AIから話しかけて更新する場合は、音声連携の準備後にEvenアプリの **Add Agent** を設定します。管理者から受け取った音声用のURL、モデル名、トークンを使います。ダッシュボードの接続確認は、ウィジェットの設定画面で行います。
+
+## 表示が出ないとき
+
+| 症状 | 確認する場所 |
+| --- | --- |
+| 「Check the token.」が出る | 入力したトークンと接続先の組み合わせ |
+| 接続がタイムアウトする | iPhoneからのHTTPS到達性と、パッケージの接続先・ネットワーク許可 |
+| 保存成功後も同じ内容が出る | 書き込んだ枠の番号、ダッシュボードへの追加、Evenアプリの次の取得 |
+| 本文だけ出る | 同じ更新に `expanded_image` が入っているか、拡張表示を開いているか |

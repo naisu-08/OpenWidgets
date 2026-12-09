@@ -1,0 +1,114 @@
+{
+  "layout": "layout.json",
+  "icon": "icon.png",
+  "config": {
+    "apiToken": {
+      "type": "string",
+      "source": {
+        "localStorage": "apiToken"
+      },
+      "required": true
+    }
+  },
+  "interval": {
+    "seconds": 60
+  },
+  "data": {
+    "interval": 60,
+    "endpoint": "https://widgets.example.org/api/canvas/widget",
+    "request": {
+      "method": "POST",
+      "url": "https://widgets.example.org/api/canvas/widget",
+      "body": {
+        "apiToken": {
+          "from": "config.apiToken"
+        }
+      }
+    },
+    "responseMap": {
+      "card_header": "$.card_header",
+      "card_side_body": "$.card_side_body",
+      "card_wrap_foot": "$.card_wrap_foot",
+      "card_avatar": "$.card_avatar",
+      "card_byline": "$.card_byline",
+      "exp_header": "$.exp_header",
+      "exp_meta": "$.exp_meta",
+      "exp_side_body": "$.exp_side_body",
+      "exp_wrap_foot": "$.exp_wrap_foot",
+      "exp_art_1": "$.exp_art_1",
+      "exp_art_0": "$.exp_art_0",
+      "exp_art_3": "$.exp_art_3",
+      "exp_art_2": "$.exp_art_2",
+      "exp_art_heading": "$.exp_art_heading"
+    }
+  },
+  "notify": {
+    "interval": 60,
+    "endpoint": "https://widgets.example.org/api/canvas/notify"
+  },
+  "defaultData": {
+    "config": {
+      "apiToken": "sample"
+    },
+    "response": {
+      "card_header": "OpenWidgets Home",
+      "card_side_body": "Waiting for update",
+      "card_wrap_foot": "",
+      "card_avatar": "iVBORw0KGgoAAAANSUhEUgAAAFoAAABaCAYAAAA4qEECAAAANUlEQVR42u3BAQEAAACCIP+vbkhAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPBlfuoAATkPTO8AAAAASUVORK5CYII=",
+      "card_byline": "",
+      "exp_header": "OpenWidgets Home",
+      "exp_meta": "",
+      "exp_side_body": "Waiting for update",
+      "exp_wrap_foot": "",
+      "exp_art_1": "iVBORw0KGgoAAAANSUhEUgAAAFAAAABkCAYAAAAR+rcWAAAANklEQVR42u3BMQEAAADCoPVPbQsvoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+Bn1kAAHqOJiNAAAAAElFTkSuQmCC",
+      "exp_art_0": "iVBORw0KGgoAAAANSUhEUgAAAFAAAABkCAYAAAAR+rcWAAAANklEQVR42u3BMQEAAADCoPVPbQsvoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+Bn1kAAHqOJiNAAAAAElFTkSuQmCC",
+      "exp_art_3": "iVBORw0KGgoAAAANSUhEUgAAAFAAAABkCAYAAAAR+rcWAAAANklEQVR42u3BMQEAAADCoPVPbQsvoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+Bn1kAAHqOJiNAAAAAElFTkSuQmCC",
+      "exp_art_2": "iVBORw0KGgoAAAANSUhEUgAAAFAAAABkCAYAAAAR+rcWAAAANklEQVR42u3BMQEAAADCoPVPbQsvoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+Bn1kAAHqOJiNAAAAAElFTkSuQmCC",
+      "exp_art_heading": ""
+    }
+  },
+  "bindings": {
+    "card_header": {
+      "from": "data.card_header"
+    },
+    "card_side_body": {
+      "from": "data.card_side_body"
+    },
+    "card_wrap_foot": {
+      "from": "data.card_wrap_foot"
+    },
+    "card_avatar": {
+      "from": "data.card_avatar"
+    },
+    "card_byline": {
+      "from": "data.card_byline"
+    },
+    "exp_header": {
+      "from": "data.exp_header"
+    },
+    "exp_meta": {
+      "from": "data.exp_meta"
+    },
+    "exp_side_body": {
+      "from": "data.exp_side_body"
+    },
+    "exp_wrap_foot": {
+      "from": "data.exp_wrap_foot"
+    },
+    "exp_art_1": {
+      "from": "data.exp_art_1"
+    },
+    "exp_art_0": {
+      "from": "data.exp_art_0"
+    },
+    "exp_art_3": {
+      "from": "data.exp_art_3"
+    },
+    "exp_art_2": {
+      "from": "data.exp_art_2"
+    },
+    "exp_art_heading": {
+      "from": "data.exp_art_heading"
+    }
+  }
+}

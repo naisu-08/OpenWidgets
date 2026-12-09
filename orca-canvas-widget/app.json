@@ -1,0 +1,21 @@
+{
+  "package_id": "org.example.openwidgets",
+  "edition": "202601",
+  "name": "OpenWidgets Home",
+  "version": "0.6.3",
+  "min_app_version": "2.5.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Fetches what to show from the owner's own bridge to refresh OpenWidgets Home and deliver its notifications.",
+      "whitelist": [
+        "https://widgets.example.org"
+      ]
+    }
+  ],
+  "supported_languages": [
+    "ja"
+  ]
+}

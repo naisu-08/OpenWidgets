@@ -1,0 +1,151 @@
+{
+  "card": {
+    "containerTotalNum": 5,
+    "textObject": [
+      {
+        "containerID": 1,
+        "containerName": "card_header",
+        "xPosition": 10,
+        "yPosition": 8,
+        "width": 340,
+        "height": 28,
+        "zOrderIndex": 1,
+        "content": ""
+      },
+      {
+        "containerID": 2,
+        "containerName": "card_side_body",
+        "xPosition": 10,
+        "yPosition": 46,
+        "width": 340,
+        "height": 140,
+        "zOrderIndex": 2,
+        "content": ""
+      },
+      {
+        "containerID": 3,
+        "containerName": "card_wrap_foot",
+        "xPosition": 10,
+        "yPosition": 186,
+        "width": 242,
+        "height": 56,
+        "zOrderIndex": 3,
+        "content": ""
+      },
+      {
+        "containerID": 5,
+        "containerName": "card_byline",
+        "xPosition": 10,
+        "yPosition": 250,
+        "width": 242,
+        "height": 28,
+        "zOrderIndex": 5,
+        "content": ""
+      }
+    ],
+    "imageObject": [
+      {
+        "containerID": 4,
+        "containerName": "card_avatar",
+        "xPosition": 260,
+        "yPosition": 190,
+        "width": 90,
+        "height": 90,
+        "zOrderIndex": 4
+      }
+    ]
+  },
+  "expanded": {
+    "containerTotalNum": 9,
+    "textObject": [
+      {
+        "containerID": 1,
+        "containerName": "exp_header",
+        "xPosition": 10,
+        "yPosition": 8,
+        "width": 385,
+        "height": 28,
+        "zOrderIndex": 1,
+        "content": ""
+      },
+      {
+        "containerID": 2,
+        "containerName": "exp_meta",
+        "xPosition": 498,
+        "yPosition": 252,
+        "width": 78,
+        "height": 28,
+        "zOrderIndex": 2,
+        "content": ""
+      },
+      {
+        "containerID": 3,
+        "containerName": "exp_side_body",
+        "xPosition": 10,
+        "yPosition": 42,
+        "width": 385,
+        "height": 200,
+        "zOrderIndex": 3,
+        "content": ""
+      },
+      {
+        "containerID": 4,
+        "containerName": "exp_wrap_foot",
+        "xPosition": 10,
+        "yPosition": 252,
+        "width": 385,
+        "height": 28,
+        "zOrderIndex": 4,
+        "content": ""
+      },
+      {
+        "containerID": 9,
+        "containerName": "exp_art_heading",
+        "xPosition": 410,
+        "yPosition": 10,
+        "width": 160,
+        "height": 28,
+        "zOrderIndex": 9,
+        "content": ""
+      }
+    ],
+    "imageObject": [
+      {
+        "containerID": 5,
+        "containerName": "exp_art_1",
+        "xPosition": 490,
+        "yPosition": 44,
+        "width": 80,
+        "height": 100,
+        "zOrderIndex": 5
+      },
+      {
+        "containerID": 6,
+        "containerName": "exp_art_0",
+        "xPosition": 410,
+        "yPosition": 44,
+        "width": 80,
+        "height": 100,
+        "zOrderIndex": 6
+      },
+      {
+        "containerID": 7,
+        "containerName": "exp_art_3",
+        "xPosition": 490,
+        "yPosition": 144,
+        "width": 80,
+        "height": 100,
+        "zOrderIndex": 7
+      },
+      {
+        "containerID": 8,
+        "containerName": "exp_art_2",
+        "xPosition": 410,
+        "yPosition": 144,
+        "width": 80,
+        "height": 100,
+        "zOrderIndex": 8
+      }
+    ]
+  }
+}

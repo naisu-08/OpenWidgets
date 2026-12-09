@@ -1,0 +1,154 @@
+{
+  "layout": "layout.json",
+  "icon": "icon.png",
+  "config": {
+    "apiToken": {
+      "type": "string",
+      "source": {
+        "localStorage": "apiToken"
+      },
+      "required": true
+    }
+  },
+  "interval": {
+    "seconds": 60
+  },
+  "data": {
+    "interval": 60,
+    "endpoint": "https://widgets.example.org/api/canvas/widget",
+    "request": {
+      "method": "POST",
+      "url": "https://widgets.example.org/api/canvas/widget",
+      "body": {
+        "apiToken": {
+          "from": "config.apiToken"
+        }
+      }
+    },
+    "responseMap": {
+      "card_img": "$.card_img",
+      "card_header": "$.card_header",
+      "card_meta": "$.card_meta",
+      "card_full": "$.card_full",
+      "card_footer": "$.card_footer",
+      "card_avatar": "$.card_avatar",
+      "card_wrap_top": "$.card_wrap_top",
+      "card_wrap_low": "$.card_wrap_low",
+      "card_wrap_foot": "$.card_wrap_foot",
+      "card_side": "$.card_side",
+      "card_side_body": "$.card_side_body",
+      "exp_img": "$.exp_img",
+      "exp_header": "$.exp_header",
+      "exp_meta": "$.exp_meta",
+      "exp_full": "$.exp_full",
+      "exp_footer": "$.exp_footer",
+      "exp_avatar": "$.exp_avatar",
+      "exp_wrap_top": "$.exp_wrap_top",
+      "exp_wrap_low": "$.exp_wrap_low",
+      "exp_wrap_foot": "$.exp_wrap_foot",
+      "exp_side": "$.exp_side",
+      "exp_side_body": "$.exp_side_body"
+    }
+  },
+  "notify": {
+    "interval": 60,
+    "endpoint": "https://widgets.example.org/api/canvas/notify"
+  },
+  "defaultData": {
+    "config": {
+      "apiToken": "sample"
+    },
+    "response": {
+      "card_img": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAOUlEQVR42mNgGAWkgv8UApoaTtASolxBhAMHjwWkBsngs2A0DkbjgHZxMHQsGLpxMKjrhNEqm2QAABPhvV8TWBavAAAAAElFTkSuQmCC",
+      "card_header": "Home",
+      "card_meta": "09:00",
+      "card_full": "要確認 1件 · Slack 2件",
+      "card_footer": "Hey Even で返答",
+      "card_avatar": "iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAAMElEQVR42u3BMQEAAADCoPVPbQ0PoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAXA2RQAAEB5C4HAAAAAElFTkSuQmCC",
+      "card_wrap_top": "",
+      "card_wrap_low": "",
+      "card_wrap_foot": "",
+      "card_side": "iVBORw0KGgoAAAANSUhEUgAAAFAAAABkCAYAAAAR+rcWAAAANklEQVR42u3BMQEAAADCoPVPbQsvoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+Bn1kAAHqOJiNAAAAAElFTkSuQmCC",
+      "card_side_body": "",
+      "exp_img": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAOUlEQVR42mNgGAWkgv8UApoaTtASolxBhAMHjwWkBsngs2A0DkbjgHZxMHQsGLpxMKjrhNEqm2QAABPhvV8TWBavAAAAAElFTkSuQmCC",
+      "exp_header": "OpenWidgets Home",
+      "exp_meta": "09:00",
+      "exp_full": "要確認 1件 · Slack 2件",
+      "exp_footer": "Home · notices & replies",
+      "exp_avatar": "iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAAMElEQVR42u3BMQEAAADCoPVPbQ0PoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAXA2RQAAEB5C4HAAAAAElFTkSuQmCC",
+      "exp_wrap_top": "",
+      "exp_wrap_low": "",
+      "exp_wrap_foot": "",
+      "exp_side": "iVBORw0KGgoAAAANSUhEUgAAAFAAAABkCAYAAAAR+rcWAAAANklEQVR42u3BMQEAAADCoPVPbQsvoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+Bn1kAAHqOJiNAAAAAElFTkSuQmCC",
+      "exp_side_body": ""
+    }
+  },
+  "bindings": {
+    "card_img": {
+      "from": "data.card_img"
+    },
+    "card_header": {
+      "from": "data.card_header"
+    },
+    "card_meta": {
+      "from": "data.card_meta"
+    },
+    "card_full": {
+      "from": "data.card_full"
+    },
+    "card_footer": {
+      "from": "data.card_footer"
+    },
+    "card_avatar": {
+      "from": "data.card_avatar"
+    },
+    "card_wrap_top": {
+      "from": "data.card_wrap_top"
+    },
+    "card_wrap_low": {
+      "from": "data.card_wrap_low"
+    },
+    "card_wrap_foot": {
+      "from": "data.card_wrap_foot"
+    },
+    "card_side": {
+      "from": "data.card_side"
+    },
+    "card_side_body": {
+      "from": "data.card_side_body"
+    },
+    "exp_img": {
+      "from": "data.exp_img"
+    },
+    "exp_header": {
+      "from": "data.exp_header"
+    },
+    "exp_meta": {
+      "from": "data.exp_meta"
+    },
+    "exp_full": {
+      "from": "data.exp_full"
+    },
+    "exp_footer": {
+      "from": "data.exp_footer"
+    },
+    "exp_avatar": {
+      "from": "data.exp_avatar"
+    },
+    "exp_wrap_top": {
+      "from": "data.exp_wrap_top"
+    },
+    "exp_wrap_low": {
+      "from": "data.exp_wrap_low"
+    },
+    "exp_wrap_foot": {
+      "from": "data.exp_wrap_foot"
+    },
+    "exp_side": {
+      "from": "data.exp_side"
+    },
+    "exp_side_body": {
+      "from": "data.exp_side_body"
+    }
+  }
+}
