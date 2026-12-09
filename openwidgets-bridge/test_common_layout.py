@@ -18,7 +18,7 @@ from canvas_side import inline_value
 from canvas_tiles import place
 from canvas_store import CanvasStore, SLOTS
 
-ROOT = Path(__file__).resolve().parent.parent / "orca-canvas-widget"
+ROOT = Path(__file__).resolve().parent.parent / "openwidgets-widget"
 LAYOUT = json.loads((ROOT / "public/widget/layout.json").read_text())
 MANIFEST = json.loads((ROOT / "public/widget/manifest.json").read_text())
 
@@ -100,6 +100,17 @@ class CommonLayoutTest(unittest.TestCase):
         update = {"slot": 4, "mode": "brief", "title": "Test board", "card": "Agent-neutral update"}
         self.assertEqual(self.call(server.CANVAS_UPDATE, update)[0], 200)
         self.assertIn("Test board", self.get("4")["card_header"])
+
+    def test_widget_preview_paths(self):
+        for prefix in ("/openwidgets", "/orca-canvas"):
+            with self.subTest(prefix=prefix):
+                url = self.url + prefix
+                with urllib.request.urlopen(url, timeout=5) as response:
+                    self.assertEqual(response.geturl(), url + "/")
+                    self.assertEqual(response.read(), (ROOT / "public/index.html").read_bytes())
+                status, layout, _ = self.call(prefix + "/widget/layout.json")
+                self.assertEqual(status, 200)
+                self.assertEqual(layout, LAYOUT)
 
     def bounds(self, payload):
         self.assertEqual(set(payload), set(MANIFEST["bindings"]))

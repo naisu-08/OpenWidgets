@@ -4,7 +4,7 @@
 //
 //   dist/slots/slotN/app.json          name "OpenWidgets N", package id below
 //   dist/slots/slotN/listing.json      name / tagline / description for `evenhub update` (not packed)
-//   dist/slots/slotN/public/           settings page + widget/{manifest,layout,fixture,icon}
+//   dist/slots/slotN/public/           settings page + widget assets + SDK license
 //   dist/openwidgets-slotN.ehpk
 //
 // Each widget polls https://…/api/canvas/widget?slot=N (N = 1-4), so the bridge serves that slot.
@@ -201,6 +201,7 @@ function slotSample(base, slot, tiles = null) {
 
 function slotManifest(base, slot, tiles = null) {
   const manifest = structuredClone(base);
+  manifest.icon = "icon.png";
   // Free slots never notify: only slot 1 polls /api/canvas/notify.
   delete manifest.notify;
   const url = `${base.data.request.url}?slot=${slot}`;
@@ -270,7 +271,7 @@ function slotIndex(html, slot, version) {
   const swaps = [
     ['<html lang="en">', `<html lang="en" data-slot="${slot}" data-layout-version="${version}">`],
     ["<title>OpenWidgets Home</title>", `<title>OpenWidgets ${slot}</title>`],
-    ["<h1>OpenWidgets Home</h1>", `<h1>OpenWidgets ${slot}</h1>`],
+    ["<h1>OpenWidgets Home</h1>", `<img src="./widget/icon.png" alt=""><h1>OpenWidgets ${slot}</h1>`],
     [/<p id="slot-note">[^<]*<\/p>/,
      `<p id="slot-note">Slot ${slot} \u00b7 free slot, no notifications. Your AI agent switches what it shows.</p>`],
   ];
@@ -386,6 +387,7 @@ function main() {
     const dir = join(OUT, "slots", `slot${slot}`);
     const pub = join(dir, "public");
     mkdirSync(join(pub, "widget"), { recursive: true });
+    mkdirSync(join(pub, "licenses"), { recursive: true });
     const slotAppJson = slotApp(app, slot, version);
     const legacy = tiled || oldStandard;
     const baseManifest = legacy ? oldManifest : manifest;
@@ -409,6 +411,7 @@ function main() {
     writeFileSync(join(pub, "index.html"),
       slotIndex(html, slot, version));
     copyFileSync(join(ROOT, "public", "settings.js"), join(pub, "settings.js"));
+    copyFileSync(join(ROOT, "public", "licenses", "even_hub_sdk.txt"), join(pub, "licenses", "even_hub_sdk.txt"));
     writeFileSync(join(pub, "widget", "manifest.json"), JSON.stringify(slotManifestJson, null, 2) + "\n");
     writeFileSync(join(pub, "widget", "layout.json"), slotLayout);
     writeFileSync(join(pub, "widget", "fixture.json"),

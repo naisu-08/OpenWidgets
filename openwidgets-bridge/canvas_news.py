@@ -21,7 +21,7 @@ def plain(value):
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "OrcaCanvas/0.1 RSS"})
+    req = urllib.request.Request(url, headers={"User-Agent": "OpenWidgets"})
     with urllib.request.urlopen(req, timeout=3) as response:
         raw = response.read(1024 * 1024 + 1)
     if len(raw) > 1024 * 1024:

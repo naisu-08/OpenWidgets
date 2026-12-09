@@ -65,10 +65,12 @@ TILE_LAYOUT_VERSION = (0, 5, 1)
 CANVAS_BODY_BYTES = 512 * 1024
 # An authenticated update may carry four tile PNGs of up to 256 KB each (about 1.37 MB as base64) and text.
 CANVAS_UPDATE_BODY_BYTES = 2 * 1024 * 1024
-CANVAS_PUBLIC = BASE_DIR.parent / "orca-canvas-widget" / "public"
+CANVAS_PUBLIC = BASE_DIR.parent / "openwidgets-widget" / "public"
+# The second prefix supports existing preview links.
+WIDGET_PREVIEW_PREFIXES = ("/openwidgets", "/orca-canvas")
 CANVAS_ASSETS = {"index.html": "text/html; charset=utf-8", "settings.js": "text/javascript; charset=utf-8",
                  "widget/layout.json": "application/json", "widget/manifest.json": "application/json",
-                 "widget/fixture.json": "application/json", "widget/icon.png": "image/png"}
+                 "widget/fixture.json": "application/json"}
 
 ORCA_SESSION_ENV_VARS = {
     "ORCA_TERMINAL_HANDLE",
@@ -1058,7 +1060,7 @@ def build_orca_prompt(payload: Dict[str, Any], canvas_context: str = "") -> str:
                         "Home（OpenWidgets Home）は通知・返答用（通知と音声返答が自動で表示されます）、"
                         "Slot 1〜4（OpenWidgets 1〜4）は自由スロットです（稼働=有効のものだけが眼鏡に出ています）。"
                         "ユーザーがボードの切替・更新・消去を依頼したら、openwidgets"
-                        "（旧名 orca-canvas も同じ）の mode / set / clear に --slot（home または 1〜4）を付けて実行してください"
+                        " の mode / set / clear に --slot（home または 1〜4）を付けて実行してください"
                         "（例: 「3番をタスクにして」→ openwidgets mode tasks --slot 3、「ホームをニュースに」→ --slot home）。"
                         "「N番」「スロットN」は Slot N（--slot N）です。"
                         "ボードの本文や補足には署名・区分名を付けず、書き手は --editor で指定します。"
@@ -1095,8 +1097,8 @@ def side_layout(version: Optional[str]) -> bool:
 
 
 def inset_body_layout(version: Optional[str]) -> bool:
-    parsed = plugin_version(version)
-    return parsed == (0, 6, 3)
+    # Home 0.6.4 adds settings controls and keeps the 0.6.3 widget geometry.
+    return plugin_version(version) in ((0, 6, 3), (0, 6, 4))
 
 
 def continued_card_layout(version: Optional[str]) -> bool:
@@ -1494,14 +1496,14 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
     def _path_only(self) -> str:
         return urlparse(self.path).path.rstrip("/") or "/"
 
-    def _canvas_static(self) -> None:
+    def _widget_preview_asset(self, prefix: str) -> None:
         path = urlparse(self.path).path
-        if path == "/orca-canvas":
+        if path == prefix:
             self.send_response(301)
-            self.send_header("Location", "/orca-canvas/")
+            self.send_header("Location", f"{prefix}/")
             self.end_headers()
             return
-        name = path[len("/orca-canvas/"):] or "index.html"
+        name = path[len(prefix) + 1:] or "index.html"
         if name not in CANVAS_ASSETS:
             self._assistant_error(404, "Unknown preview asset", "not_found")
             return
@@ -1641,9 +1643,10 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = self._path_only()
-        if path == "/orca-canvas" or path.startswith("/orca-canvas/"):
-            self._canvas_static()
-            return
+        for prefix in WIDGET_PREVIEW_PREFIXES:
+            if path == prefix or path.startswith(f"{prefix}/"):
+                self._widget_preview_asset(prefix)
+                return
         if path == CANVAS_WIDGET:
             self._canvas_api(path)
             return

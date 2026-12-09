@@ -2,14 +2,45 @@
 
 [日本語](README.md) | English
 
-OpenWidgets puts text, photos and charts on the Even G2 dashboard. Show a short summary on the card and open the expanded view for details or a picture.
+- Show text, photos and charts in one to five available slots on the Even G2 dashboard.
+- Run the bridge on Python 3.10 or later using only the standard library. It needs zero extra Python packages.
+- Preview Card and Expanded in Layout Studio with a web browser.
 
-**Start with one widget.** The dashboard has five slots shared with built-in widgets and other apps. OpenWidgets can use one to five available slots through Home and four independently configurable numbered widgets. [English setup guide](orca-canvas-widget/distribution/setup.en.md)
+[English setup guide](openwidgets-widget/distribution/setup.en.md)
 
-- **Install a widget** using a build supplied by your administrator, or deploy your own bridge and build a package for its HTTPS address. [Installation steps](orca-canvas-widget/distribution/setup.en.md)
-- **Design a layout** by downloading Layout Studio and opening the HTML file in your browser. Start with a blank layout or an example, preview both views and export your design. The optional setup script downloads the Even Realities icon collection for offline use. [Layout Studio](orca-canvas-widget/distribution/tools/layout-studio/index.html) · [Icon setup](orca-canvas-widget/distribution/setup.en.md#use-layout-studio)
-- **Edit from an agent** by installing the OpenWidgets skill and giving it the bridge credentials and the slots it may update. [OpenWidgets skill](orca-canvas-widget/distribution/skills/openwidgets/SKILL.md)
+![Layout Studio showing both Card and Expanded previews and the container editor](docs/images/layout-studio.png)
 
-The widget package contains the phone settings page and dashboard layouts. The bridge stores updates and serves the data fetched by each widget. [Widget source](orca-canvas-widget/) · [Bridge source](openwidgets-bridge/)
+## How it fits together
 
-Widget updates work without Orca. To speak to your agent in Even AI, register its service as an Even Custom Agent. Your agent can implement an adapter if it needs one. [Set up a Custom Agent](orca-canvas-widget/distribution/setup.en.md#connect-an-even-ai-custom-agent)
+The [bridge](openwidgets-bridge/) receives updates and stores the content and notifications. The [widget](openwidgets-widget/) gets its display data from the bridge through the Even Realities app and shows it on the G2. Agents can use the [update API](openwidgets-widget/distribution/skills/openwidgets/references/update-api.md) or the [OpenWidgets skill](openwidgets-widget/distribution/skills/openwidgets/SKILL.md). Configure voice requests separately through an [Even AI Custom Agent](openwidgets-widget/distribution/setup.en.md#connect-an-even-ai-custom-agent).
+
+## Quick start
+
+### With Even G2
+
+Follow [Host a bridge and build a widget](openwidgets-widget/distribution/setup.en.md#host-a-bridge-and-build-a-widget) to set up an HTTPS endpoint reachable from your iPhone. Build an `.ehpk` with Node.js and npm, then use Private builds under your own Even Hub developer account to install it. Start with one slot and check both Card and Expanded.
+
+### Without Even G2
+
+Get the source and open `openwidgets-widget/distribution/tools/layout-studio/index.html` in your browser to edit and preview a template. To run the bridge locally, use the same source.
+
+```sh
+git clone https://github.com/naisu-08/OpenWidgets.git
+cd OpenWidgets/openwidgets-bridge
+(umask 077; set -C; python3 -c 'import secrets; print("BRIDGE_API_TOKEN=" + secrets.token_urlsafe(32))' > .env)
+BRIDGE_PORT=8788 python3 -u server.py
+```
+
+Check the running bridge from a second terminal.
+
+```sh
+curl -fsS http://127.0.0.1:8788/health
+```
+
+## Privacy
+
+You host the bridge. It stores widget content and notification state on your system, and the Even app fetches display data from the HTTPS endpoint you configure. OpenWidgets sends no data to servers operated by the OpenWidgets developers. News mode fetches public RSS feeds, and optional voice requests go to the agent you configure in Even AI.
+
+## License
+
+[MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

@@ -2,6 +2,7 @@
   "name": "openwidgets-widget",
   "private": true,
   "version": "0.6.3",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "esbuild src/settings.js --bundle --drop:console --format=iife --target=safari16 --outfile=public/settings.js",

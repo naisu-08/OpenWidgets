@@ -1,6 +1,5 @@
 {
   "layout": "layout.json",
-  "icon": "icon.png",
   "config": {
     "apiToken": {
       "type": "string",

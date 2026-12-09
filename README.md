@@ -2,22 +2,45 @@
 
 日本語 | [English](README.en.md)
 
-OpenWidgetsは、Even G2のダッシュボードに文章・写真・グラフを表示するウィジェットです。何をどの枠に表示するか、文章量や画像の有無を、利用者が用途に合わせて決められます。
+- Even G2のダッシュボードに文章・写真・グラフを表示し、空きに合わせて1〜5枠使えます。
+- ブリッジはPython 3.10以降の標準ライブラリだけで動きます。追加のPythonパッケージは不要です。
+- レイアウトスタジオで、CardとExpandedの見え方を実機なしで確認できます。
 
-Even G2のダッシュボードには、標準ウィジェットや他のアプリと共用の枠が最大5つあります。
-OpenWidgetsは空き枠に合わせて1〜5個使えます。
-[Even Hubのウィジェット仕様](https://hub.evenrealities.com/docs/build/widgets#preview-and-test)
+[日本語の導入ガイド](openwidgets-widget/distribution/setup.md) · [ウィジェットの使い方](openwidgets-widget/distribution/README.md)
 
-## 使い始める
+![レイアウトスタジオでCardとExpandedをプレビューしながらコンテナを編集する画面](docs/images/layout-studio.png)
 
-[導入ガイド](orca-canvas-widget/distribution/setup.md)に沿って、まず1枠でカードと拡張表示を確認します。
-パッケージは、利用するHTTPS接続先を指定してビルドします。
+## 構成
 
-- [ウィジェットのソース](orca-canvas-widget/)には、Even Hubアプリの設定画面と、表示枠を定義するファイルがあります。
-- [ブリッジのソース](openwidgets-bridge/)には、ウィジェットが表示するデータの更新と取得を扱うサーバーがあります。
-- [レイアウトスタジオ](orca-canvas-widget/distribution/tools/layout-studio/index.html)は、ダウンロードしたHTMLをブラウザで開いて使います。白紙または作例から始められます。
-- [OpenWidgetsスキル](orca-canvas-widget/distribution/skills/openwidgets/SKILL.md)は、導入済みの環境でエージェントにウィジェットを編集させる場合に追加できます。
+[ブリッジ](openwidgets-bridge/)が更新を受け取り、内容と通知を保存します。[ウィジェット](openwidgets-widget/)は、Even Realitiesアプリを通じてそのブリッジからデータを取得し、G2に表示します。エージェントからの編集には[更新API](openwidgets-widget/distribution/skills/openwidgets/references/update-api.md)や[OpenWidgetsスキル](openwidgets-widget/distribution/skills/openwidgets/SKILL.md)が使えます。音声連携は[Even AIのCustom Agent](openwidgets-widget/distribution/setup.md#even-aiのcustom-agentを接続する)で設定します。
 
-[利用者向けガイド](orca-canvas-widget/distribution/README.md)に、枠の使い方とレイアウトの作例をまとめています。
+## クイックスタート
 
-Orcaをインストールせずにウィジェットを更新できます。Even AIで同じエージェントと話すには、使いたいエージェントのサービスをEven公式のCustom Agentに登録します。必要なアダプターは接続仕様に沿って各エージェントで実装できます。[Custom Agentの設定](orca-canvas-widget/distribution/setup.md#even-aiのcustom-agentを接続する)
+### Even G2が手元にある
+
+[接続先と1枠を用意する](openwidgets-widget/distribution/setup.md#自分で接続先と1枠を用意する)に沿って、iPhoneから届くHTTPS接続先を設定し、Node.jsとnpmで `.ehpk` を作ります。自分のEven Hub開発者アカウントのPrivate buildsから導入し、まず1枠でCardとExpandedを確認します。
+
+### 実機なしで試す
+
+ソースを取得して `openwidgets-widget/distribution/tools/layout-studio/index.html` をブラウザで開くと、テンプレートの編集とプレビューを試せます。同じソースでブリッジをローカル起動できます。
+
+```sh
+git clone https://github.com/naisu-08/OpenWidgets.git
+cd OpenWidgets/openwidgets-bridge
+(umask 077; set -C; python3 -c 'import secrets; print("BRIDGE_API_TOKEN=" + secrets.token_urlsafe(32))' > .env)
+BRIDGE_PORT=8788 python3 -u server.py
+```
+
+起動したら、別のターミナルで応答を確認します。
+
+```sh
+curl -fsS http://127.0.0.1:8788/health
+```
+
+## プライバシー
+
+ブリッジは自分で運用します。表示する内容や通知の状態はそのブリッジに保存され、Evenアプリは設定したHTTPS接続先から表示データを取得します。OpenWidgetsから開発者のサーバーにデータは送信されません。ニュース取得には公開RSSを使い、音声連携を使う場合はEven AIで選んだエージェントに依頼が届きます。
+
+## ライセンス
+
+[MIT License](LICENSE) · [第三者のライセンスと素材の出典](THIRD_PARTY_NOTICES.md)

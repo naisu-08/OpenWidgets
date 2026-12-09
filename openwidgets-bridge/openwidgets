@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Edit the owner's OpenWidgets (Home + slots 1-4 on the Even G2 dashboard) through the loopback bridge.
-
-Installed as `openwidgets`; the earlier name `orca-canvas` is the same program.
-"""
+"""Edit OpenWidgets Home and Slots 1–4 through the OpenWidgets bridge."""
 import argparse
 import base64
 import json
@@ -24,7 +21,7 @@ PROG = Path(sys.argv[0]).name if Path(sys.argv[0]).name in ("openwidgets", "orca
 DESCRIPTION = """Even G2 ダッシュボードの OpenWidgets（Home と Slot 1〜4 の5つ）を更新します。
 Home = 通知・返答（OpenWidgets Home。通知と音声返答が自動で表示されます）、
 Slot 1〜4 = 自由スロット（OpenWidgets 1〜4）。--slot は home または 1〜4。
---slot を省略したコマンドは Home を操作します。旧名 orca-canvas も同じコマンドです。"""
+--slot を省略したコマンドは Home を操作します。"""
 
 EXAMPLES = """例:
   openwidgets show                         # 全5つの一覧（稼働状態・モード・タイトル・要約）

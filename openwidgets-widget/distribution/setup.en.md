@@ -23,6 +23,8 @@ You'll need an Even G2 paired with the Even Realities app (2.5.0 or later) and o
 
 ## Host a bridge and build a widget
 
+In the GitHub repository, choose **Code → Download ZIP** and extract the files, or clone the repository with Git. Use this source to build an installable `.ehpk` for your own HTTPS address.
+
 You'll need Python 3, Node.js with npm (the project was tested with Node 22), an HTTPS origin reachable from your iPhone and editor, and an Even Hub developer account.
 
 1. In `openwidgets-bridge/`, create a private `.env` with a fresh token. This command preserves an existing file. The server uses its default loopback listener on port 8787.
@@ -33,7 +35,7 @@ You'll need Python 3, Node.js with npm (the project was tested with Node 22), an
    ```
 
 2. Configure your HTTPS reverse proxy or tunnel to forward to the bridge. From the public origin, verify that `GET /health` responds and that `GET /api/canvas/widget` accepts your token in the `Authorization: Bearer` header. Widget updates work independently of the Even AI voice integration.
-3. In `orca-canvas-widget/`, set the following values before packaging. Keep the token for entry in the phone settings.
+3. In `openwidgets-widget/`, set the following values before packaging. Keep the token for entry in the phone settings.
 
    | File | Set |
    | --- | --- |
@@ -41,7 +43,7 @@ You'll need Python 3, Node.js with npm (the project was tested with Node 22), an
    | `src/settings.js` | `api` to your origin followed by `/api/canvas/` |
    | `public/widget/manifest.json` | `data.endpoint` and `data.request.url` to your full HTTPS URL ending in `/api/canvas/widget`, and `notify.endpoint` to the URL ending in `/api/canvas/notify` |
 
-4. Run the following in `orca-canvas-widget/` to build Slot 4. The packaging script appends the slot number to the request URL and derives the slot package ID from the Home package ID.
+4. Run the following in `openwidgets-widget/` to build Slot 4. The packaging script appends the slot number to the request URL and derives the slot package ID from the Home package ID.
 
    ```sh
    npm ci
@@ -49,20 +51,22 @@ You'll need Python 3, Node.js with npm (the project was tested with Node 22), an
    node scripts/build-slots.mjs --only 4
    ```
 
-   The output is `dist/openwidgets-slot4.ehpk`. To build Home, use `npm run pack` (output `openwidgets.ehpk`). To build all four numbered widgets, use `npm run pack:slots`.
-5. Upload the chosen package as a private build under your Even Hub developer account. Then follow the [phone installation and first update](#install-a-managed-build) using your bridge token. Notifications require an installed Home build and notification permission.
+   The output is `dist/openwidgets-slot4.ehpk`. To build Home, use `npm run pack` (output `openwidgets.ehpk`). To build all four numbered widgets, use `npm run pack:slots`. To get a QR code for the bridge's preview, run `npm run qr -- --url https://widgets.example.org/openwidgets/` using your HTTPS origin.
+5. Register the chosen package as a private build under your Even Hub developer account. For a new package ID, follow [Even Hub's first-build registration](https://hub.evenrealities.com/docs/cli/apps#evenhub-create). Then follow the [phone installation and first update](#install-a-managed-build) using your bridge token. Notifications require an installed Home build and notification permission.
+
+The Home and Slot 1–4 packages include the [Even Hub SDK's MIT license](../public/licenses/even_hub_sdk.txt).
 
 ## Use Layout Studio
 
-Download [Layout Studio](tools/layout-studio/index.html) and open the HTML file in a browser. Choose **EN** in the toolbar to switch the interface and exported instructions to English. Start from a blank canvas or an example and preview both the card and expanded view. Export the layout or copy its instructions for whoever will apply it to your widget.
+Download [Layout Studio](tools/layout-studio/index.html) and open the HTML file in a browser. Choose **EN** in the toolbar to switch the interface and exported instructions to English. When creating a project, compare the Card and Expanded previews under **Templates**. Choose **Template 1** (the default), **Template 2**, or **Blank**. Card appears above Expanded in the preview. Use **+ Add** in the left pane to start another layout pattern from the selected one. In **Export**, select one or more target widgets for each pattern. The project JSON file includes every pattern and its widget assignments. Instructions and PNG previews use the selected pattern.
 
 To use the optional Even Realities icon collection, run this command from the repository root. The setup script fetches the SVG artwork and creates a local copy of Studio with the icons embedded.
 
 ```sh
-python3 orca-canvas-widget/distribution/skills/openwidgets/scripts/setup_studio_icons.py
+python3 openwidgets-widget/distribution/skills/openwidgets/scripts/setup_studio_icons.py
 ```
 
-Open `orca-canvas-widget/distribution/tools/layout-studio/index-with-icons.html`, select an image area and open the icon picker. This copy works offline after setup. The icons belong to Even Realities. [Even Hub design guidelines](https://hub.evenrealities.com/docs/build/design-guidelines) · [Icon collection and license](https://github.com/JustinasLa/evenhub-app-ui#license)
+Open `openwidgets-widget/distribution/tools/layout-studio/index-with-icons.html`, select an image container and open the icon picker. This copy works offline after setup. The icons belong to Even Realities. [Even Hub design guidelines](https://hub.evenrealities.com/docs/build/design-guidelines) · [Icon collection and license](https://github.com/JustinasLa/evenhub-app-ui#license)
 
 To use Codex for setup and updates, copy the entire [openwidgets skill folder](skills/openwidgets/) into your project's `.agents/skills/` or your personal `~/.agents/skills/`. Ask Codex to set up OpenWidgets Layout Studio. For widget updates, configure the same bridge and credentials and tell Codex which slots it may edit.
 

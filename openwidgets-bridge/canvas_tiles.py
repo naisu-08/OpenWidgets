@@ -1,6 +1,6 @@
 """OpenWidgets v0.5.1: four 100 x 100 image tiles in the middle of the Card ("blackboard" test, OpenWidgets 4).
 
-The v0.5.1 Card (orca-canvas-widget `scripts/build-slots.mjs --tiles-slot N`) has 8 containers, its
+The v0.5.1 Card (openwidgets-widget `scripts/build-slots.mjs --tiles-slot N`) has 8 containers, its
 containerID and zOrderIndex both 1..8 without gaps:
 
   card_tile_0  x76  y44   100 x 100  id/zOrder 1      card_tile_1  x176 y44   100 x 100  id/zOrder 2

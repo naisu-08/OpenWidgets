@@ -21,7 +21,7 @@ Even G2のダッシュボードには、標準ウィジェットや他のアプ�
 
 ## 自分で接続先と1枠を用意する
 
-現行ソースを使う開発者向けの手順です。リポジトリの `openwidgets-bridge/` がブリッジ、`orca-canvas-widget/` がウィジェットの作業フォルダーです。ブリッジにはPython 3、パッケージの作成にはNode.jsとnpm、インストールにはEven Hub開発者アカウントを使います。検証ではNode.js 22系と現行の0.6.3レイアウトを使いました。
+GitHubのリポジトリで **Code → Download ZIP** を選んで展開するか、Gitでクローンします。このソースから自分の接続先を設定して、インストール用の `.ehpk` を作ります。リポジトリの `openwidgets-bridge/` がブリッジ、`openwidgets-widget/` がウィジェットの作業フォルダーです。ブリッジにはPython 3、パッケージの作成にはNode.jsとnpm、インストールにはEven Hub開発者アカウントを使います。検証ではNode.js 22系と現行の0.6.3レイアウトを使いました。
 
 ### ブリッジを起動する
 
@@ -35,7 +35,7 @@ Even G2のダッシュボードには、標準ウィジェットや他のアプ�
    } > .env)
    ```
 
-2. `python3 -u server.py` で起動します。別のターミナルで `curl -fsS http://127.0.0.1:8787/health` を実行し、HTTPで応答することを確認します。8787が使用中なら、空いているポートを `BRIDGE_PORT` に指定し、確認URLと転送先も合わせます。ウィジェットの読み書きだけなら、Even AIの音声連携やOrcaのセットアップは省略できます。
+2. `python3 -u server.py` で起動します。別のターミナルで `curl -fsS http://127.0.0.1:8787/health` を実行し、HTTPで応答することを確認します。8787が使用中なら、空いているポートを `BRIDGE_PORT` に指定し、確認URLと転送先も合わせます。Even AIの音声連携は、ウィジェットの導入後にも設定できます。
 3. iPhoneと編集側の両方がアクセスできるHTTPS接続先を用意し、そのアクセスをブリッジのポート8787に転送します。HTTPS経由の `/health` と、トークンを使った `/api/canvas/widget` の読み取りを確認します。接続先の例は `https://widgets.example.org` です。
 
 ### 利用する接続先でパッケージを作る
@@ -48,7 +48,7 @@ Even G2のダッシュボードには、標準ウィジェットや他のアプ�
 | `src/settings.js` | `api` に同じ接続先の `/api/canvas/` を指定 |
 | `public/widget/manifest.json` | `data.endpoint` と `data.request.url` を `/api/canvas/widget` に、`notify.endpoint` を `/api/canvas/notify` に設定 |
 
-旧版・タイル版をビルドする場合は `scripts/widget-v040/manifest.json` の接続先も変更します。Home は `npm run pack`、4枠すべては `npm run pack:slots` で作成できます。QRプレビューは `npm run qr -- --url <設定ページのHTTPS URL>` を使います。
+旧版・タイル版をビルドする場合は `scripts/widget-v040/manifest.json` の接続先も変更します。Home は `npm run pack`、4枠すべては `npm run pack:slots` で作成できます。ブリッジが配信するQRプレビューには `npm run qr -- --url https://widgets.example.org/openwidgets/` を使い、例の接続先を自分のものに置き換えます。
 
 `data.request.url` にスロット番号を付けずに設定します。パッケージを作るときに指定した番号が追加されます。以下はSlot 4を1本作る例です。SlotのIDはHomeのIDに `.slot4` などを加えたものです。接頭辞は `OPENWIDGETS_PACKAGE_PREFIX` で変更できます。
 
@@ -58,23 +58,25 @@ npm run build
 node scripts/build-slots.mjs --only 4
 ```
 
-できた `dist/openwidgets-slot4.ehpk` を、自分のEven HubアカウントでPrivateビルドとしてアップロードします。その後は[1枠を導入する](#1枠を導入する)の手順で、スマートフォンの設定・接続・初回表示を確認できます。通知を試す場合は別途Homeのビルドと通知許可が必要です。表示の確認にはQRプレビューも使えます。通知の確認にはインストール済みビルドを使います。[Private Testing](https://hub.evenrealities.com/docs/test/private-testing)・[Widget preview](https://hub.evenrealities.com/docs/build/widgets#preview-and-test)
+できた `dist/openwidgets-slot4.ehpk` を、自分のEven HubアカウントでPrivateビルドとして登録します。新しいパッケージIDで初めて登録する場合は、[Even Hubの初回登録手順](https://hub.evenrealities.com/docs/cli/apps#evenhub-create)を参照してください。登録後は[1枠を導入する](#1枠を導入する)の手順で、スマートフォンの設定・接続・初回表示を確認できます。通知を試す場合は別途Homeのビルドと通知許可が必要です。表示の確認にはQRプレビューも使えます。通知の確認にはインストール済みビルドを使います。[Private Testing](https://hub.evenrealities.com/docs/test/private-testing)・[Widget preview](https://hub.evenrealities.com/docs/build/widgets#preview-and-test)
+
+HomeとSlot 1〜4のパッケージには、[Even Hub SDKのMITライセンス原文](../public/licenses/even_hub_sdk.txt)が入ります。
 
 ## 好みを設定して使い始める
 
 - 1枠で表示できたら、天気、タスク、画像付きニュースなど必要な用途にだけ追加の枠を使います。顔の有無、文章量、使う言語は用途に合わせて指定します。
-- 文字や画像の配置を考えるときは、同梱の[レイアウトスタジオ](tools/layout-studio/index.html)をブラウザで開きます。白紙から作成して、カードと拡張表示を並べて確認できます。実機への適用を依頼する際は、書き出した配置案か指示文を渡します。
+- 文字や画像の配置を考えるときは、同梱の[レイアウトスタジオ](tools/layout-studio/index.html)をブラウザで開きます。カードと拡張表示を上下に見ながら、左の「＋ 追加」で同じプロジェクトにレイアウト案を増やせます。「書き出し」では各パターンに複数のウィジェットを割り当てられます。実機への適用を依頼する際は、案を選んで指示文を書き出します。
 - Codexに編集を任せる場合は、[`openwidgets`スキルのフォルダー](skills/openwidgets/SKILL.md)をリポジトリの `.agents/skills/` か `~/.agents/skills/` に置きます。更新APIと同じ接続先、資格情報、使ってよい枠を知らせます。たとえば「4番を買い物メモに使う。カードは短く、顔は表示しない」と指定できます。[Codexのスキル導入手順](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
 
 ### スタジオにEven Realitiesのアイコンを追加する
 
-リポジトリのルートから次のコマンドを実行します。セットアップ時に公開SVG集から素材を取得し、`orca-canvas-widget/distribution/tools/layout-studio/index-with-icons.html` を生成します。
+リポジトリのルートから次のコマンドを実行します。セットアップ時に公開SVG集から素材を取得し、`openwidgets-widget/distribution/tools/layout-studio/index-with-icons.html` を生成します。
 
 ```sh
-python3 orca-canvas-widget/distribution/skills/openwidgets/scripts/setup_studio_icons.py
+python3 openwidgets-widget/distribution/skills/openwidgets/scripts/setup_studio_icons.py
 ```
 
-生成したHTMLを開き、画像枠を選んで「アイコンを選ぶ」を押します。素材はセットアップ時に一度取得し、生成後はオフラインで使えます。Codexには「OpenWidgetsのレイアウトスタジオをセットアップして」と依頼できます。
+生成したHTMLを開き、画像コンテナを選んで「アイコンを選ぶ」を押します。素材はセットアップ時に一度取得し、生成後はオフラインで使えます。Codexには「OpenWidgetsのレイアウトスタジオをセットアップして」と依頼できます。
 
 生成したHTMLは手元で使います。元のHTMLは配布版として使えます。アイコンの著作権はEven Realitiesにあります。[Even Hub公式デザインガイド](https://hub.evenrealities.com/docs/build/design-guidelines)・[SVG集の出典とライセンス](https://github.com/JustinasLa/evenhub-app-ui#license)
 

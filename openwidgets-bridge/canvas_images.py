@@ -60,7 +60,7 @@ ORCA_FIN = (
     "............",
 )
 # 12 x 12 OpenWidgets Home portal icon: a house in the same rounded frame as the numbered icons
-# of OpenWidgets 1-4 (orca-canvas-widget/scripts/build-slots.mjs). Each cell is a 2 x 2 block.
+# of OpenWidgets 1-4 (openwidgets-widget/scripts/build-slots.mjs). Each cell is a 2 x 2 block.
 APP_ICON = (
     ".##########.",
     "#..........#",

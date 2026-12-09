@@ -5,15 +5,23 @@ const api = "https://widgets.example.org/api/canvas/";
 const LAYOUT_VERSION = document.documentElement.dataset.layoutVersion || "0.6.3";
 // Home (no data-slot) is the notification widget and sends no slot, exactly as before.
 // The OpenWidgets 1-4 builds set <html data-slot="N"> so this page edits and previews slot N.
-const slot = Number(document.documentElement.dataset.slot || "0");
-const withSlot = (body) => slot > 0 ? { ...body, slot } : body;
+const packageSlot = Number(document.documentElement.dataset.slot || "0");
+let selectedSlot = packageSlot;
+let requestId = 0;
 const $ = (selector) => document.querySelector(selector);
 const input = $("#token");
 const msg = $("#msg");
 let sdk, saved = "", layout, response, view = "card", busy = false;
+let activeMode = null;
 
 function draw() {
-  if (!layout || !response) return;
+  const available = Boolean(layout && response);
+  $("#screen").hidden = !available;
+  for (const button of document.querySelectorAll("[data-view]")) button.disabled = !available;
+  if (!available) {
+    $("#hud").replaceChildren();
+    return;
+  }
   const width = view === "card" ? 352 : 576;
   const screen = $("#screen"), hud = $("#hud");
   screen.style.width = width + "px";
@@ -49,36 +57,88 @@ async function call(endpoint, token, body) {
 function controls() {
   $("#save").disabled = busy || !sdk;
   $("#connect").disabled = busy;
-  for (const button of document.querySelectorAll("[data-mode]")) button.disabled = busy;
+  for (const button of document.querySelectorAll("[data-mode]")) button.disabled = busy || !activeMode;
 }
+function showMode(mode) {
+  activeMode = mode ?? null;
+  for (const button of document.querySelectorAll("[data-mode]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+  }
+}
+
 async function change(action, mode) {
-  if (busy) return;
+  if (busy && action !== "select") return;
+  const id = ++requestId;
+  const slot = selectedSlot;
+  const targetLabel = !packageSlot && slot ? "Slot " + slot + " · " : "";
   const token = input.value.trim() || saved;
-  if (!token) { msg.textContent = "Enter the bridge token."; input.focus(); return; }
+  let confirmedMode;
+  if (action === "select") {
+    response = null;
+    showMode(null);
+    $("#preview-title").textContent = targetLabel + (token ? "Loading preview…" : "Preview unavailable");
+    draw();
+  }
+  if (!token) {
+    busy = false;
+    controls();
+    msg.textContent = "Enter the bridge token.";
+    if (action !== "select") input.focus();
+    return;
+  }
   busy = true;
+  // A user can browse another widget during a read. Finish writes before switching.
+  $("#target").disabled = action === "mode" || action === "save";
   controls();
   msg.textContent = "Connecting…";
   try {
-    const state = await call("update", token, withSlot(mode ? { mode } : { action: "show" }));
-    response = await call(slot > 0 ? "widget?slot=" + slot : "widget", token);
+    const body = mode ? { mode } : { action: "show" };
+    if (slot) body.slot = slot;
+    const state = await call("update", token, body);
+    if (id !== requestId) return;
+    confirmedMode = state.mode;
+    const widget = await call(slot ? "widget?slot=" + slot : "widget", token);
+    if (id !== requestId) return;
     if (action === "save") {
       if (!await sdk.setLocalStorage("apiToken", token)) throw new Error("Could not save to Even.");
       saved = token;
-      input.value = "";
+      if (input.value.trim() === token) input.value = "";
       input.placeholder = "Saved";
     }
-    $("#preview-title").textContent = "Now showing";
-    for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode));
+    response = widget;
+    $("#preview-title").textContent = targetLabel + "Now showing";
+    showMode(confirmedMode);
     draw();
     msg.textContent = action === "save" ? "Saved. You can close settings and return to the widget." :
       mode ? "Display mode updated." : "Connected to the bridge.";
   } catch (error) {
-    msg.textContent = error instanceof TypeError ? "Cannot connect. Check the bridge connection." : error.message;
-  } finally { busy = false; controls(); }
+    if (id !== requestId) return;
+    response = null;
+    showMode(confirmedMode);
+    $("#preview-title").textContent = targetLabel + "Preview unavailable";
+    draw();
+    const detail = error instanceof TypeError ? "Cannot connect. Check the bridge address and network connection." : error.message;
+    msg.textContent = mode && confirmedMode ? "Display mode updated. Preview unavailable. " + detail : detail;
+  } finally {
+    if (id === requestId) {
+      busy = false;
+      $("#target").disabled = false;
+      controls();
+    }
+  }
+}
+if (!packageSlot) {
+  $(".target").hidden = false;
+  $("#target").onchange = () => {
+    selectedSlot = Number($("#target").value);
+    change("select");
+  };
 }
 $("#connect").onclick = () => change("test");
 $("#save").onclick = () => change("save");
-for (const button of document.querySelectorAll("[data-mode]")) button.onclick = () => change("mode", button.dataset.mode);
+for (const button of document.querySelectorAll("[data-mode]")) button.onclick = () => {
+  if (button.getAttribute("aria-pressed") !== "true") change("mode", button.dataset.mode);
+};
 for (const button of document.querySelectorAll("[data-view]")) button.onclick = () => {
   view = button.dataset.view;
   for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b === button));
@@ -86,11 +146,13 @@ for (const button of document.querySelectorAll("[data-view]")) button.onclick = 
 };
 window.addEventListener("resize", draw);
 async function start() {
+  controls();
+  draw();
   try {
     const [geometry, sample] = await Promise.all(["layout","fixture"].map(async name =>
       (await fetch("./widget/" + name + ".json")).json()));
     layout = geometry;
-    if (!response) response = sample.response;
+    if (requestId === 0) response = sample.response;
     draw();
   } catch { msg.textContent = "Cannot load the preview definition."; }
   if (typeof window.flutter_inappwebview?.callHandler === "function") await loadSettings();

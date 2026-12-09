@@ -26,7 +26,7 @@ from canvas_tiles import KEYS as TILE_KEYS, card_tiles, describe as describe_til
 TEXT_BYTES = 480
 ELLIPSIS = "…"
 REPLY_HINT = "Hey Even で返答"
-# Container widths in px, mirrored from orca-canvas-widget/public/widget/layout.json.
+# Container widths in px, mirrored from openwidgets-widget/public/widget/layout.json.
 # The 24 px icon sits at the left end of the header row, so the body is full width in every mode.
 HEAD_W, EXP_HEAD_W = 222, 446
 FULL_W, EXP_W = 332, 556

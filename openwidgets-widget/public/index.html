@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>OpenWidgets Home</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #fff; --text: #232323; --dim: #646464; --surface: #eee;
+  --field: rgba(35,35,35,.08); --line: #d6d6d6; --edge: #858585;
+  font: 16px/1.5 "FK Grotesk Neue", "Source Han Sans", system-ui, sans-serif;
+  letter-spacing: -.01em; background: var(--bg); color: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111; --text: #fff; --dim: #a3a3a3; --surface: #1a1a1a;
+    --field: rgba(255,255,255,.08); --line: #383838; --edge: #777; }
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+main { max-width: 624px; margin: auto; padding: 24px 20px max(32px, env(safe-area-inset-bottom)) }
+header { display: flex; align-items: center; gap: 12px }
+header img { width: 40px; height: 40px; border-radius: 8px; background: #232323; padding: 4px; filter: grayscale(1) }
+h1, h2, p { margin: 0 }
+h1 { font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em }
+h2 { font-size: 18px; line-height: 1.35; font-weight: 500 }
+#slot-note, #msg { color: var(--dim); font-size: 13px; letter-spacing: 0; margin-top: 8px }
+section { margin-top: 24px }
+.connection { padding: 16px; background: var(--surface); border-radius: 12px }
+label { display: block; font-weight: 500 }
+input, button, select { font: inherit; letter-spacing: inherit; color: inherit }
+input { display: block; width: 100%; border: 1px solid var(--edge); border-radius: 8px; background: var(--field); padding: 8px 12px; min-height: 44px; margin: 8px 0 12px }
+input::placeholder { color: var(--dim); opacity: 1 }
+button { cursor: pointer; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); min-height: 44px; padding: 8px 12px }
+button[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text) }
+button.primary { background: #fef991; color: #232323; border-color: transparent }
+button:disabled { cursor: default; background: var(--field); color: var(--dim); border-color: transparent }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px }
+.controls { display: flex; flex-wrap: wrap; gap: 8px }
+.connection button { flex: 1 1 auto }
+.target { display: flex; align-items: center; gap: 12px; margin-bottom: 16px }
+.target[hidden] { display: none }
+.target select { min-height: 44px; flex: 1; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--bg) }
+#mode-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px }
+#mode-buttons button { padding-inline: 6px }
+@media (min-width: 520px) { #mode-buttons { grid-template-columns: repeat(5, minmax(0, 1fr)) } }
+.preview { border-top: 1px solid var(--line); padding-top: 16px }
+.preview-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px }
+.view-switch { display: flex; background: var(--surface); border-radius: 8px }
+.view-switch button { font-size: 13px; letter-spacing: 0; background: transparent; border-color: transparent }
+.view-switch button[aria-pressed=true] { background: var(--text); color: var(--bg) }
+#screen { position: relative; overflow: hidden; max-width: 100%; background: #020b05; border-radius: 8px; margin: auto }
+#hud { position: absolute; transform-origin: top left; color: #9cf5a6; font: 20px/28px "Hiragino Sans", sans-serif; white-space: pre }
+#hud>* { position: absolute; overflow: hidden; pointer-events: none }
+#hud img { filter: sepia(1) saturate(4) hue-rotate(67deg); image-rendering: pixelated }
+</style>
+<script defer src="./settings.js"></script>
+</head>
+<body><main>
+<header><h1>OpenWidgets Home</h1></header>
+<p id="slot-note">Home receives notifications and voice replies.</p>
+<section class="connection" aria-label="Connection"><label for="token">Bridge token</label>
+<input id="token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter token">
+<div class="controls"><button class="primary" id="save" disabled>Save to Even</button><button id="connect">Test connection</button></div>
+<p id="msg" role="status">Loading Even settings…</p></section>
+<section><div class="target" hidden><label for="target">Widget</label>
+<select id="target"><option value="0">Home</option><option value="1">Slot 1</option><option value="2">Slot 2</option><option value="3">Slot 3</option><option value="4">Slot 4</option></select></div>
+<h2>Display mode</h2><div class="controls" id="mode-buttons" role="group" aria-label="Display mode">
+<button aria-pressed="false" data-mode="brief">Brief</button><button aria-pressed="false" data-mode="news">News</button><button aria-pressed="false" data-mode="tasks">Tasks</button><button aria-pressed="false" data-mode="nav">Directions</button><button aria-pressed="false" data-mode="slack">Slack</button>
+</div></section>
+<section class="preview"><div class="preview-head"><h2 id="preview-title">Sample preview</h2>
+<div class="view-switch" role="group" aria-label="Preview size"><button data-view="card" aria-pressed="true">Card</button><button data-view="expanded" aria-pressed="false">Expanded</button></div></div>
+<div id="screen" hidden><div id="hud" lang="ja"></div></div></section>
+</main></body></html>
