@@ -11,7 +11,7 @@ import tempfile
 import threading
 import urllib.request
 import urllib.error
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from canvas_artwork import BLANK, CARD_BLANK, KEYS, images
 from canvas_avatars import decode_png, encode_png
 from canvas_render import expanded_pages, home_fits, text_px
@@ -110,6 +110,25 @@ class CommonLayoutTest(unittest.TestCase):
         update = {"slot": 4, "mode": "brief", "title": "Test board", "card": "Agent-neutral update"}
         self.assertEqual(self.call(server.CANVAS_UPDATE, update)[0], 200)
         self.assertIn("Test board", self.get("4")["card_header"])
+
+    def test_health_only_exposes_orca_routing_to_authenticated_clients(self):
+        routing = {"orca_bot": "test-bot", "orca_chat_id": "test-primary", "fallback_enabled": True}
+        orca = Mock()
+        orca.routing_status.return_value = routing
+        with patch.object(self.httpd, "orca", orca):
+            status, payload, headers = self.call("/health", bearer=False)
+            self.assertEqual((status, payload), (200, {"ok": True}))
+            self.assertEqual(headers["Cache-Control"], "no-store")
+
+            req = urllib.request.Request(self.url + "/health", headers={"Authorization": "Bearer incorrect"})
+            with urllib.request.urlopen(req, timeout=5) as response:
+                self.assertEqual(json.load(response), {"ok": True})
+            orca.routing_status.assert_not_called()
+
+            status, payload, headers = self.call("/health")
+            self.assertEqual((status, payload), (200, {"ok": True, **routing}))
+            self.assertEqual(headers["Cache-Control"], "no-store")
+            orca.routing_status.assert_called_once_with()
 
     def test_editor_without_local_avatars(self):
         with patch.object(canvas_avatars, "ROOT", canvas_avatars.ROOT / "missing"):

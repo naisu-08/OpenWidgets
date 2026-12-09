@@ -13,6 +13,8 @@ Use Python 3.10 or later. The bridge uses the Python standard library.
 
 To change the port, set `BRIDGE_PORT` in `.env`. The server and the local `openwidgets` and `muse-inbox` commands all use that setting.
 
+`GET /health` returns `{"ok": true}` for liveness checks. When Orca is enabled, it also returns routing and failover details to requests with the valid `Authorization: Bearer` token.
+
 If upgrading from an older checkout, stop the bridge and move its `.env` and local state files into `openwidgets-bridge/`. Update the service's launch path or working directory before restarting it. Local state can include `canvas-state.json`, `state.json`, `assistant-notifications.json`, and `muse-inbox.json`.
 
 ## Preview widget settings in a browser

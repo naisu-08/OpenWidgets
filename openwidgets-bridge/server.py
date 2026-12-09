@@ -377,7 +377,7 @@ class OrcaClient:
         return fallback
 
     def routing_status(self) -> Dict[str, Any]:
-        """Non-secret routing and failover state for /health."""
+        """Routing and failover details for authenticated health requests."""
         fallback = self._normalize_chat_id(self.config.orca_fallback_chat_id)
         with self._stats_lock:
             return {
@@ -1343,10 +1343,12 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-EvenHub-Plugin-Version")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 
-    def _send_json(self, status_code: int, payload: Dict[str, Any]) -> None:
+    def _send_json(self, status_code: int, payload: Dict[str, Any], *, no_store: bool = False) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status_code)
         self._send_cors_headers()
+        if no_store:
+            self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Connection", "close")
@@ -1665,7 +1667,7 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
             handle_inbox(self, path)
             return
         if path == "/health":
-            self._send_json(HTTPStatus.OK, self._health())
+            self._send_json(HTTPStatus.OK, self._health(), no_store=True)
             return
 
         if path in ("/v1/models", "/models"):
@@ -1706,8 +1708,10 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
         )
 
     def _health(self) -> Dict[str, Any]:
-        """{"ok": true} plus the non-secret primary / fallback chat routing and failover counters."""
+        """Report liveness, with routing diagnostics for authenticated requests."""
         payload: Dict[str, Any] = {"ok": True}
+        if not self._check_auth():
+            return payload
         routing = getattr(self.server.orca, "routing_status", None)
         if callable(routing):
             try:

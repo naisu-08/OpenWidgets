@@ -34,7 +34,7 @@ You'll need Python 3, Node.js with npm (the project was tested with Node 22), an
    python3 -u server.py
    ```
 
-2. Configure your HTTPS reverse proxy or tunnel to forward to the bridge. From the public origin, verify that `GET /health` responds and that `GET /api/canvas/widget` accepts your token in the `Authorization: Bearer` header. Widget updates work independently of the Even AI voice integration.
+2. Configure your HTTPS reverse proxy or tunnel to forward to the bridge. From the configured HTTPS origin, verify that `GET /health` responds and that `GET /api/canvas/widget` accepts your token in the `Authorization: Bearer` header. Widget updates work independently of the Even AI voice integration.
 3. In `openwidgets-widget/`, set the following values before packaging. Keep the token for entry in the phone settings.
 
    | File | Set |
