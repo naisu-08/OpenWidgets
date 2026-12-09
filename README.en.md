@@ -27,15 +27,18 @@ Get the source and open `openwidgets-widget/distribution/tools/layout-studio/ind
 ```sh
 git clone https://github.com/naisu-08/OpenWidgets.git
 cd OpenWidgets/openwidgets-bridge
-(umask 077; set -C; python3 -c 'import secrets; print("BRIDGE_API_TOKEN=" + secrets.token_urlsafe(32))' > .env)
-BRIDGE_PORT=8788 python3 -u server.py
+(umask 077; set -C; python3 -c 'import secrets; print("BRIDGE_PORT=8788\nBRIDGE_API_TOKEN=" + secrets.token_urlsafe(32))' > .env)
+python3 -u server.py
 ```
 
-Check the running bridge from a second terminal.
+Check the running bridge from the same directory in a second terminal.
 
 ```sh
 curl -fsS http://127.0.0.1:8788/health
+./openwidgets show --slot 1
 ```
+
+To see the widget settings and sample content in a browser, [build the settings preview](openwidgets-bridge/README.md#preview-widget-settings-in-a-browser).
 
 ## Privacy
 

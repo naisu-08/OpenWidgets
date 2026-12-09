@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from canvas_avatars import EDITORS
 from canvas_store import DYNAMIC, HOME, MODES, SLOTS, parse_slot, parse_slots, slot_label
-from server import load_dotenv
+from server import bridge_port, load_dotenv
 
 PROG = Path(sys.argv[0]).name if Path(sys.argv[0]).name in ("openwidgets", "orca-canvas") else "openwidgets"
 
@@ -360,7 +360,11 @@ def main():
     token = os.environ.get("BRIDGE_API_TOKEN", "").strip()
     if not token:
         parser.exit(1, "ブリッジの認証設定を確認してください。\n")
-    request = urllib.request.Request("http://127.0.0.1:8787/api/canvas/update",
+    try:
+        port = bridge_port()
+    except ValueError:
+        parser.exit(1, "BRIDGE_PORT の設定を確認してください。\n")
+    request = urllib.request.Request(f"http://127.0.0.1:{port}/api/canvas/update",
                                      data=json.dumps(payload).encode(), method="POST",
                                      headers={"Content-Type": "application/json", "Authorization": "Bearer " + token})
     try:

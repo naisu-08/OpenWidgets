@@ -27,15 +27,18 @@
 ```sh
 git clone https://github.com/naisu-08/OpenWidgets.git
 cd OpenWidgets/openwidgets-bridge
-(umask 077; set -C; python3 -c 'import secrets; print("BRIDGE_API_TOKEN=" + secrets.token_urlsafe(32))' > .env)
-BRIDGE_PORT=8788 python3 -u server.py
+(umask 077; set -C; python3 -c 'import secrets; print("BRIDGE_PORT=8788\nBRIDGE_API_TOKEN=" + secrets.token_urlsafe(32))' > .env)
+python3 -u server.py
 ```
 
-起動したら、別のターミナルで応答を確認します。
+起動したら、別のターミナルで同じディレクトリに移動し、応答を確認します。
 
 ```sh
 curl -fsS http://127.0.0.1:8788/health
+./openwidgets show --slot 1
 ```
+
+ブラウザでウィジェットの設定画面と表示サンプルを試す場合は、[設定画面のビルド手順](openwidgets-bridge/README.md#preview-widget-settings-in-a-browser)を参照してください。
 
 ## プライバシー
 

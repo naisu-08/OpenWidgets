@@ -411,7 +411,9 @@ function main() {
     writeFileSync(join(pub, "index.html"),
       slotIndex(html, slot, version));
     copyFileSync(join(ROOT, "public", "settings.js"), join(pub, "settings.js"));
-    copyFileSync(join(ROOT, "public", "licenses", "even_hub_sdk.txt"), join(pub, "licenses", "even_hub_sdk.txt"));
+    for (const license of ["openwidgets.txt", "even_hub_sdk.txt"]) {
+      copyFileSync(join(ROOT, "public", "licenses", license), join(pub, "licenses", license));
+    }
     writeFileSync(join(pub, "widget", "manifest.json"), JSON.stringify(slotManifestJson, null, 2) + "\n");
     writeFileSync(join(pub, "widget", "layout.json"), slotLayout);
     writeFileSync(join(pub, "widget", "fixture.json"),

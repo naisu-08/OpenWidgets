@@ -12,7 +12,7 @@ from urllib.parse import urlencode
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from muse_inbox import ACK_PATH, FIELD_LIMITS, INBOX_PATH
-from server import load_dotenv
+from server import bridge_port, load_dotenv
 
 
 class Parser(argparse.ArgumentParser):
@@ -59,7 +59,11 @@ def main():
     elif args.since is not None:
         path += "?" + urlencode({"since": args.since})
 
-    conn = http.client.HTTPConnection("127.0.0.1", 8787, timeout=10)
+    try:
+        port = bridge_port()
+    except ValueError:
+        parser.exit(1, "BRIDGE_PORT の設定を確認してください。\n")
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
     try:
         data = json.dumps(payload, ensure_ascii=False).encode() if payload is not None else None
         conn.request("POST" if data is not None else "GET", path, data,

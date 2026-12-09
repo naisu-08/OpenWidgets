@@ -11,9 +11,21 @@ Use Python 3.10 or later. The bridge uses the Python standard library.
 3. Run `python3 server.py` from this directory. The default address is `127.0.0.1:8787`. A widget on another device needs an authenticated HTTPS route to the bridge.
 4. In another terminal, run `./openwidgets set --slot 1 --mode brief --title Hello --card 'First widget'` and `./openwidgets show --slot 1`. Add this directory to PATH for agents that invoke `openwidgets` by name. Run `./openwidgets --help` for other board operations.
 
-The bridge serves the widget preview under `/openwidgets/`.
+To change the port, set `BRIDGE_PORT` in `.env`. The server and the local `openwidgets` and `muse-inbox` commands all use that setting.
 
 If upgrading from an older checkout, stop the bridge and move its `.env` and local state files into `openwidgets-bridge/`. Update the service's launch path or working directory before restarting it. Local state can include `canvas-state.json`, `state.json`, `assistant-notifications.json`, and `muse-inbox.json`.
+
+## Preview widget settings in a browser
+
+With Node.js and npm installed, run these commands from the repository root to build the settings page.
+
+```sh
+cd openwidgets-widget
+npm ci
+npm run build
+```
+
+While the bridge is running, open `http://127.0.0.1:8787/openwidgets/` (use the port configured for your bridge) to view the settings page and sample widget content.
 
 ## Optional Even Custom Agent
 

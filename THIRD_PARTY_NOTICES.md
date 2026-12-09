@@ -1,6 +1,6 @@
 # Third-party notices
 
-The [OpenWidgets MIT license](LICENSE) covers the project's original software. The following components carry their own notices.
+The [OpenWidgets MIT license](LICENSE) covers the project's original software and is included in each widget package at `licenses/openwidgets.txt`. The following components carry their own notices.
 
 ## Even Hub SDK
 

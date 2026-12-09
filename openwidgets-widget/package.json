@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "esbuild src/settings.js --bundle --drop:console --format=iife --target=safari16 --outfile=public/settings.js",
+    "build": "node -e \"require('node:fs').copyFileSync('../LICENSE', 'public/licenses/openwidgets.txt')\" && esbuild src/settings.js --bundle --drop:console --format=iife --target=safari16 --outfile=public/settings.js",
     "pack": "npm run build && evenhub pack app.json public --sdk-ver 0.0.16 -o openwidgets.ehpk",
     "qr": "evenhub qr",
     "pack:slots": "npm run build && node scripts/build-slots.mjs",

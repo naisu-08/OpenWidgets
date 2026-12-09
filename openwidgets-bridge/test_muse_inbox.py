@@ -184,17 +184,12 @@ class InboxHTTPTest(unittest.TestCase):
         cli = Path(__file__).with_name("muse-inbox")
         source = self.dir / "reply.txt"
         source.write_text("本文\n二行目", encoding="utf-8")
-        connect = http.client.HTTPConnection
-
-        def local(host, port, timeout):
-            self.assertEqual((host, port), ("127.0.0.1", 8787))
-            return connect(host, self.httpd.server_port, timeout=timeout)
 
         def run(*args):
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout), patch.object(sys, "argv", [str(cli), *args]), \
-                    patch.dict(os.environ, BRIDGE_API_TOKEN=self.token), patch.object(server, "load_dotenv"), \
-                    patch.object(http.client, "HTTPConnection", local):
+                    patch.dict(os.environ, BRIDGE_API_TOKEN=self.token, BRIDGE_PORT=str(self.httpd.server_port)), \
+                    patch.object(server, "load_dotenv"):
                 runpy.run_path(str(cli), run_name="__main__")
             result = stdout.getvalue()
             self.assertFalse(self.token in result)

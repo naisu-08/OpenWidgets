@@ -125,6 +125,13 @@ def load_dotenv(path: Path) -> None:
                 os.environ.setdefault(key, value)
 
 
+def bridge_port() -> int:
+    port = int(os.environ.get("BRIDGE_PORT", "8787"))
+    if not 0 <= port <= 65535:
+        raise ValueError("BRIDGE_PORT must be between 0 and 65535")
+    return port
+
+
 def setup_logging() -> logging.Logger:
     logger = logging.getLogger("openwidgets-bridge")
     logger.setLevel(logging.INFO)
@@ -157,7 +164,7 @@ def env_flag(name: str, default: bool) -> bool:
 class Config:
     def __init__(self) -> None:
         self.host: str = os.environ.get("BRIDGE_HOST", "127.0.0.1")
-        self.port: int = int(os.environ.get("BRIDGE_PORT", "8787"))
+        self.port: int = bridge_port()
         self.api_token: str = os.environ.get("BRIDGE_API_TOKEN", "").strip()
         self.orca_bin: str = os.environ.get("ORCA_BIN", "").strip() or shutil.which("orca") or "orca"
         self.orca_bot: str = os.environ.get("ORCA_BOT", "example_bot").strip() or "example_bot"
