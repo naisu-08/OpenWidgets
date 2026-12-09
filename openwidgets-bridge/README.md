@@ -37,7 +37,7 @@ For the bundled Orca voice integration, install the Orca CLI and configure `ORCA
 
 ## Widget images
 
-The bundled avatar names use generic geometric faces. To customize an expression, replace its PNG under `assets/avatars/<editor>/<expression>.png`. The bridge reloads changed images. Weather symbols and built-in arrows can also be used as side images.
+Avatars are optional. To add your own artwork, create a PNG at `assets/avatars/<editor>/<expression>.png`. Use `normal.png` for the default portrait of a named editor. Without a local portrait, the editor byline still appears. The bridge reloads changed images. Weather symbols and built-in arrows can also be used as side images.
 
 ## Tests
 

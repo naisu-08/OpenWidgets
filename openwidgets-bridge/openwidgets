@@ -35,10 +35,10 @@ EXAMPLES = """例:
   openwidgets clear --slot 1-4             # Slot 1〜4 を空きに戻す
   openwidgets notify --title 確認 --body 'ボードを見てください'   # 通知（Home にも表示）
   openwidgets set --slot 4 --mode brief --title 完了 --card 'テストOK'   # 署名・アバターなし
-  openwidgets set --slot 4 --mode brief --title 完了 --card 'テストOK' --avatar muse:happy   # 表情を指定
-  openwidgets set --slot 4 --mode brief --card 'Muse の依頼で表示' --editor muse   # Muse の顔（muse:normal）
-  openwidgets notify --title 注意 --body '確認してください' --avatar muse:alert
-  openwidgets set --slot 4 --mode nav --title 道案内 --card '駅まで徒歩8分' --side-image arrow:right --avatar muse:navi
+  openwidgets set --slot 4 --mode brief --title 完了 --card 'テストOK' --avatar muse:happy   # ローカルに登録した表情を指定
+  openwidgets set --slot 4 --mode brief --card 'Muse の依頼で表示' --editor muse   # Muse の署名（登録済みなら muse:normal も表示）
+  openwidgets notify --title 注意 --body '確認してください'
+  openwidgets set --slot 4 --mode nav --title 道案内 --card '駅まで徒歩8分' --side-image arrow:right
   openwidgets set --slot 4 --mode nav --card '駅まで徒歩8分' --side-image-file route.png   # 地図などの PNG
   openwidgets set --slot 4 --mode nav --side-image weather:sunny   # 本文はそのまま右上の画像だけ替える
   openwidgets activity off --slot 4        # Slot 4 を手動でオフ扱い（auto で自動判定に戻す）
@@ -48,11 +48,10 @@ EXAMPLES = """例:
 
 STATES = {"active": "有効", "inactive": "オフ", "never": "未接続"}
 SLOT_HELP = "home または 1〜4"
-AVATAR_HELP = ("右下 80×80 のアバター。none（非表示）または <キャラ>:<表情>（例 orca:happy / muse:normal / "
-               "muse:thinking / muse:alert。muse・orca とも 22 表情）。assets/avatars/<キャラ>/<表情>.png を置けば追加できます。"
-               "本文と一緒に書くとき省略すると、指定した --editor の normal の顔を表示します（既定は非表示）")
+AVATAR_HELP = ("右下 80×80 のアバター。none（非表示）または <キャラ>:<表情>（例 muse:normal）。assets/avatars/<キャラ>/<表情>.png を置けば追加できます。"
+               "本文と一緒に書くとき省略すると、指定した --editor の normal の顔が登録されていれば表示します（既定は非表示）")
 EDITOR_HELP = ("書き込むエージェント（muse / orca）。省略または none で署名なし。指定した名前は更新日時の後ろに表示します。--avatar を省略して本文を書くと、右下にその"
-               "エージェントの normal の顔を出します（--avatar で表情を指定、--avatar none で非表示）")
+               "エージェントの normal の顔が登録されていれば表示します（--avatar で表情を指定、--avatar none で非表示）")
 SIDE_HELP = ("右上 80×100 の画像（v0.4.0、アバターの上）。none（既定）、arrow:up|down|left|right|up-left|up-right|train、"
              "progress:0〜100、badge:0〜9999999、登録画像 <グループ>:<名前>（assets/side/ か assets/avatars/ の PNG。"
              "例 weather:sunny・muse:navi）、または data:image/png;base64,…。本文と一緒に書くとき省略すると前の画像は消えます")

@@ -22,4 +22,4 @@ The optional icon setup script fetches SVG artwork from a pinned revision of Jus
 
 The six pictograms under `openwidgets-bridge/assets/side/weather/` were drawn by the original OpenWidgets weather generator, `make_side_assets.py`. The generator reproduced the bundled weather PNGs byte for byte.
 
-The numbered widget icons are drawn by the OpenWidgets slot builder. The geometric avatar PNGs under `openwidgets-bridge/assets/avatars/` came from the initial distribution import. Their authorship and redistribution terms still need confirmation.
+The numbered widget icons are drawn by the OpenWidgets slot builder.

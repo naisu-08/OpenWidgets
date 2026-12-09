@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import server
+import canvas_avatars
 import tempfile
 import threading
 import urllib.request
@@ -54,6 +55,15 @@ class CommonLayoutTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         temp = Path(tmp.name)
+        avatar_root = temp / "avatars"
+        avatar_patch = patch.object(canvas_avatars, "ROOT", avatar_root)
+        avatar_patch.start()
+        self.addCleanup(avatar_patch.stop)
+        for editor, names in {"muse": ("normal", "happy", "sleep"), "orca": ("normal",)}.items():
+            folder = avatar_root / editor
+            folder.mkdir(parents=True)
+            for name in names:
+                (folder / (name + ".png")).write_bytes(encode_png(1, 1, bytes([255] * 4)))
         self.config = server.Config()
         self.config.api_token = "test-credential"
         with patch.object(server, "BASE_DIR", temp), patch.object(server, "ASSISTANT_STATE_FILE", temp / "assistant"):
@@ -100,6 +110,15 @@ class CommonLayoutTest(unittest.TestCase):
         update = {"slot": 4, "mode": "brief", "title": "Test board", "card": "Agent-neutral update"}
         self.assertEqual(self.call(server.CANVAS_UPDATE, update)[0], 200)
         self.assertIn("Test board", self.get("4")["card_header"])
+
+    def test_editor_without_local_avatars(self):
+        with patch.object(canvas_avatars, "ROOT", canvas_avatars.ROOT / "missing"):
+            for editor in ("muse", "orca"):
+                self.assertEqual(self.call(server.CANVAS_UPDATE, {"card": "Hello", "editor": editor})[0], 200)
+                view = self.get()
+                self.assertTrue(view["card_byline"].endswith(" · " + editor.title()))
+                self.assertEqual(view["card_avatar"], CARD_BLANK)
+                self.assertTrue(all(view[key] == BLANK for key in KEYS))
 
     def test_widget_preview_paths(self):
         for prefix in ("/openwidgets", "/orca-canvas"):

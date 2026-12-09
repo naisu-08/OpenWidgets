@@ -2,7 +2,7 @@
 
 An avatar is named "<char>:<expr>" (e.g. "muse:happy", "orca:happy") and is the file
 assets/avatars/<char>/<expr>.png next to this module. "none" (or no avatar) shows nothing.
-A content write that names its editor ("muse" or "orca") and no avatar shows "<editor>:normal".
+A content write that names its editor ("muse" or "orca") and no avatar shows "<editor>:normal" if that local image exists.
 
 Replacing a PNG or adding a new expression needs no rebuild and no restart: a file is read again
 as soon as its size or mtime changes. Any PNG works (grey, RGB, palette, with or without alpha,
