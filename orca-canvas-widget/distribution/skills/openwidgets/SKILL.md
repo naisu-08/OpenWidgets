@@ -1,11 +1,17 @@
 ---
 name: openwidgets
-description: Prepare, preview, and publish card text, expanded details, images, or notifications to a configured OpenWidgets dashboard on Even G2. Use for explicit OpenWidgets, G2 dashboard, Home, or widget-slot requests that refer to this integration.
+description: Prepare and update OpenWidgets cards, expanded views, images, and notifications on Even G2, or set up the Layout Studio with Even Realities icons. Use for explicit OpenWidgets or G2 dashboard requests that refer to this integration.
 ---
 
 # OpenWidgets
 
 設定済みのEven G2のダッシュボードへ、読みやすい文章と画像を載せる。操作は [更新API](references/update-api.md) を参照する。
+
+## レイアウトスタジオにアイコンを追加する
+
+レイアウトスタジオをセットアップするときは、同梱の `scripts/setup_studio_icons.py` をPython 3で実行する。スキルを別のフォルダーに入れている場合は `--studio` に配布版の `tools/layout-studio/index.html` を渡す。スクリプトは公開SVG集の指定版を取得し、`index-with-icons.html` を元のHTMLの隣に生成する。生成したHTMLを開き、画像枠の「アイコンを選ぶ」で使えることを確認する。
+
+生成したHTMLにはEven Realitiesの素材が含まれる。Gitや公開配布の成果物には、権利者から再配布の許可を確認できた場合に限り含める。ネットに接続できない場合は同梱の `index.html` を使える。
 
 ## 枠と内容を決める
 

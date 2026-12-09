@@ -1,5 +1,7 @@
 # OpenWidgetsの導入ガイド
 
+日本語 | [English](setup.en.md)
+
 Even G2のダッシュボードには、標準ウィジェットや他のアプリと共用の枠が最大5つあります。OpenWidgetsは空き枠に合わせて1〜5個使えます。まず1枠を入れ、カードにテスト用の文章が出て、拡張表示で補足と画像を読めることを確認します。[Even Hubのウィジェット仕様](https://hub.evenrealities.com/docs/build/widgets#preview-and-test)
 
 | 手元にあるもの | 始めるところ |
@@ -64,6 +66,18 @@ node scripts/build-slots.mjs --only 4
 - 文字や画像の配置を考えるときは、同梱の[レイアウトスタジオ](tools/layout-studio/index.html)をブラウザで開きます。白紙から作成して、カードと拡張表示を並べて確認できます。実機への適用を依頼する際は、書き出した配置案か指示文を渡します。
 - Codexに編集を任せる場合は、[`openwidgets`スキルのフォルダー](skills/openwidgets/SKILL.md)をリポジトリの `.agents/skills/` か `~/.agents/skills/` に置きます。更新APIと同じ接続先、資格情報、使ってよい枠を知らせます。たとえば「4番を買い物メモに使う。カードは短く、顔は表示しない」と指定できます。[Codexのスキル導入手順](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
 - Even AIから話しかけて更新する場合は、音声連携の準備後にEvenアプリの **Add Agent** を設定します。管理者から受け取った音声用のURL、モデル名、トークンを使います。ダッシュボードの接続確認は、ウィジェットの設定画面で行います。
+
+### スタジオにEven Realitiesのアイコンを追加する
+
+リポジトリのルートから次のコマンドを実行します。セットアップ時に公開SVG集から素材を取得し、`orca-canvas-widget/distribution/tools/layout-studio/index-with-icons.html` を生成します。
+
+```sh
+python3 orca-canvas-widget/distribution/skills/openwidgets/scripts/setup_studio_icons.py
+```
+
+生成したHTMLを開き、画像枠を選んで「アイコンを選ぶ」を押します。素材はセットアップ時に一度取得し、生成後はオフラインで使えます。Codexには「OpenWidgetsのレイアウトスタジオをセットアップして」と依頼できます。
+
+生成したHTMLは手元で使います。元のHTMLは配布版として使えます。アイコンの著作権はEven Realitiesにあります。[Even Hub公式デザインガイド](https://hub.evenrealities.com/docs/build/design-guidelines)・[SVG集の出典とライセンス](https://github.com/JustinasLa/evenhub-app-ui#license)
 
 ## 表示が出ないとき
 
