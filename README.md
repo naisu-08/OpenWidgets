@@ -2,6 +2,8 @@
 
 日本語 | [English](README.en.md)
 
+**このリポジトリからOpenWidgetsをビルドしてEven G2実機に導入するには、Even Hubの開発者機能が必要です。** スマホのEven Realitiesアプリと同じアカウントでEven Hubにサインインしてください。[Even Hub公式手順](https://hub.evenrealities.com/docs/get-started/quickstart)
+
 - Even G2のダッシュボードに文章・写真・グラフを表示し、空きに合わせて1〜5枠使えます。
 - ブリッジはPython 3.10以降の標準ライブラリだけで動きます。追加のPythonパッケージは不要です。
 - レイアウトスタジオで、CardとExpandedの見え方を実機なしで確認できます。

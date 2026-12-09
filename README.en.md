@@ -2,6 +2,8 @@
 
 [日本語](README.md) | English
 
+**Building OpenWidgets from this repository and installing it on your Even G2 requires Even Hub developer access.** Sign in to Even Hub with the same account you use in the Even Realities app. [Even Hub quickstart](https://hub.evenrealities.com/docs/get-started/quickstart)
+
 - Show text, photos and charts in one to five available slots on the Even G2 dashboard.
 - Run the bridge on Python 3.10 or later using only the standard library. It needs zero extra Python packages.
 - Preview Card and Expanded in Layout Studio with a web browser.
