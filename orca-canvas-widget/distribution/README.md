@@ -16,7 +16,7 @@ OpenWidgetsは、AIエージェントが用意した文章や写真、グラフ�
 | OpenWidgets対応のHTTPSブリッジ | カード文・拡張本文・画像を受け取り、iPhoneが取得できる形で返します。 | エージェントや他のクライアントから更新する |
 | OpenWidgetsスキル | 対応するエージェントに、内容のまとめ方、枠の使い分け、更新手順を教えます。 | エージェントに編集を任せる |
 
-Even Realitiesアプリ2.5.0以降を使います。Even Hubアプリ1本でウィジェット1枠を追加できます。現行の作例は通知・返答用のHomeとSlot 1〜4を用意しています。使う枠だけをダッシュボードに置けます。[Even Hubのウィジェット仕様](https://hub.evenrealities.com/docs/build/widgets)
+Even Realitiesアプリ2.5.0以降を使います。Even G2のダッシュボードには、標準ウィジェットや他のアプリと共用の枠が最大5つあります。Even Hubアプリ1本でウィジェット1枠を追加できます。OpenWidgetsはHomeとSlot 1〜4から、必要なものを空き枠に合わせて1〜5個使えます。[Even Hubのウィジェット仕様](https://hub.evenrealities.com/docs/build/widgets)
 
 ## 導入手順
 
